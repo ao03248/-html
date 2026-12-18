@@ -1,0 +1,3681 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>オクリンクプラス</title>
+  <style>
+    :root {
+      --bg: #0f1720;
+      --panel: #1a2633;
+      --line: #2d3a49;
+      --text: #edf3f9;
+      --accent: #2ec4b6;
+      --warn: #ffb703;
+      --danger: #ef476f;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 20% 10%, #1d2f3f 0%, var(--bg) 50%, #0a1118 100%);
+      color: var(--text);
+      font-family: "Segoe UI", "Noto Sans JP", sans-serif;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 12px;
+      padding: 12px;
+    }
+
+    .controls {
+      background: color-mix(in srgb, var(--panel), transparent 8%);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    input, button {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+      color: var(--text);
+      background: #101822;
+    }
+
+    button {
+      cursor: pointer;
+      background: linear-gradient(135deg, #1f8f86, var(--accent));
+      color: #03201c;
+      font-weight: 700;
+      border: none;
+    }
+
+    .status {
+      font-size: 13px;
+      opacity: 0.95;
+      min-height: 20px;
+    }
+
+    .device-controls {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .device-controls button {
+      width: 100%;
+      min-height: 44px;
+      background: #243444;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .device-controls #connectBtn {
+      background: linear-gradient(135deg, #1f8f86, var(--accent));
+      color: #03201c;
+      border: none;
+    }
+
+    .navigation-controls {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      background: #000;
+      border-radius: 10px;
+    }
+
+    .navigation-controls button {
+      min-height: 44px;
+      background: transparent;
+      color: var(--text);
+      border: 0;
+    }
+    .navigation-controls svg { width: 22px; height: 22px; fill: currentColor; vertical-align: middle; }
+
+    .stream-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .metric {
+      display: grid;
+      gap: 3px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #101822;
+    }
+
+    .metric-label, .resolution { font-size: 12px; opacity: 0.78; }
+    .metric-value { font-size: 16px; }
+    .resolution { grid-column: 1 / -1; }
+
+    .audio-control { display: flex; align-items: center; gap: 6px; }
+    .audio-control input { width: auto; }
+    .audio-control button {
+      min-height: 44px;
+      background: #243444;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+    .audio-status { min-height: 18px; font-size: 13px; opacity: 0.85; }
+    .audio-status[data-state="error"] { color: var(--danger); }
+
+    .proxy-control { display: flex; align-items: center; gap: 8px; padding-top: 8px; }
+    .proxy-control button { width: auto; min-width: 150px; background: #243444; color: var(--text); border: 1px solid var(--line); }
+    .proxy-status { font-size: 13px; overflow-wrap: anywhere; }
+
+    .media-settings { border-top: 1px solid var(--line); padding-top: 8px; }
+    .media-settings summary { cursor: pointer; font-weight: 700; }
+    .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; padding-top: 8px; }
+    .setting { display: grid; gap: 4px; min-width: 0; }
+    .setting label { font-size: 13px; }
+    .setting output { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .setting input[type="range"] { accent-color: var(--accent); padding: 0; }
+    @media (max-width: 600px) { .settings-grid { grid-template-columns: 1fr; } }
+
+    .manual-connection {
+      border-top: 1px solid var(--line);
+      padding-top: 8px;
+      font-size: 12px;
+      opacity: 0.9;
+    }
+    .manual-connection summary { cursor: pointer; }
+    .manual-connection textarea {
+      width: 100%;
+      min-height: 76px;
+      margin-top: 6px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--text);
+      background: #101822;
+      resize: vertical;
+    }
+    .manual-connection button {
+      margin-top: 6px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .keyboard-settings { opacity: 1; }
+    .keyboard-settings summary { font-size: 14px; font-weight: 700; }
+    .keyboard-section {
+      display: grid;
+      gap: 8px;
+      padding: 10px;
+      margin-top: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #101822;
+    }
+    .keyboard-section h3 { margin: 0; font-size: 14px; }
+    .keyboard-toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .keyboard-toggle input { width: auto; margin: 0; padding: 0; accent-color: var(--accent); }
+    .keyboard-section textarea { margin: 0; min-height: 58px; font: inherit; }
+    .keyboard-section button { margin: 0; }
+    .keyboard-feedback { min-height: 1.4em; line-height: 1.4; overflow-wrap: anywhere; }
+    .keyboard-mapping-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+    .keyboard-mapping-row span { flex: 1; overflow-wrap: anywhere; }
+    .keyboard-mapping-row button { width: auto; flex: none; }
+    button:disabled { opacity: 0.45; cursor: default; }
+
+    .ok { color: #74e39a; }
+    .ng { color: var(--danger); }
+    .warn { color: var(--warn); }
+
+    .viewer {
+      position: relative;
+      container-type: size;
+      background: #060b10;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      place-items: center;
+      min-height: 0;
+    }
+
+    .viewer video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+    }
+    .viewer.rotated video, .viewer.rotated canvas {
+      inset: auto;
+      left: 50%;
+      top: 50%;
+      width: 100cqh;
+      height: 100cqw;
+      transform: translate(-50%, -50%) rotate(90deg);
+    }
+    .viewer canvas { object-fit: contain; }
+
+    .viewer:fullscreen {
+      width: 100vw;
+      height: 100vh;
+      border: 0;
+      border-radius: 0;
+    }
+
+    @media (min-width: 900px) {
+      body {
+        grid-template-columns: minmax(320px, 0.75fr) minmax(0, 1.8fr);
+        grid-template-rows: minmax(0, 1fr) auto;
+        gap: 16px;
+        padding: 16px;
+      }
+      .controls { max-height: calc(100dvh - 32px); overflow-y: auto; align-content: start; }
+      .viewer { min-height: 0; }
+      .site-footer { grid-column: 1 / -1; grid-row: 2; }
+    }
+
+    @media (max-width: 899px) {
+      body {
+        height: auto;
+        min-height: 100dvh;
+        grid-template-rows: auto minmax(48vh, auto) auto;
+      }
+      .viewer { min-height: 48vh; }
+    }
+
+    .site-footer { text-align: center; font-size: 12px; opacity: 0.7; padding: 8px 0; }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      touch-action: none;
+      background: transparent;
+      display: block;
+    }
+
+    @media (max-width: 720px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .controls {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      padding: 0;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 85% 0%, #365364 0%, #1a2c3b 42%, #111c28 100%);
+    }
+    .launcher-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 20px 16px 16px;
+    }
+    .launcher-header { padding: 2px 3px 20px; }
+    .launcher-clock { font-size: 38px; font-weight: 300; line-height: 1; letter-spacing: -0.04em; }
+    .launcher-date { margin-top: 6px; font-size: 12px; color: #c4d2da; }
+    .launcher-search {
+      display: flex;
+      align-items: center;
+      border-radius: 25px;
+      background: #e4eef0;
+      overflow: hidden;
+    }
+    .launcher-search input {
+      flex: 1;
+      min-width: 0;
+      min-height: 48px;
+      padding: 8px;
+      background: transparent;
+      color: #172a32;
+      border: 0;
+    }
+    .launcher-search input::placeholder { color: #647a80; }
+    .launcher-search button { flex: none; width: auto; margin: 4px; font-size: 12px; }
+    .launcher-search #connectBtn {
+      width: 40px;
+      min-height: 40px;
+      padding: 6px;
+      border-radius: 21px;
+      color: #fff;
+      background: #337b70;
+    }
+    .launcher-search button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+    .launcher-search #connectBtn[data-state="connecting"],
+    .launcher-search #connectBtn[data-state="reconnecting"] { background: #936017; }
+    .launcher-search #connectBtn[data-state="connected"] { background: #176f52; }
+    .launcher-search #togglePairingCode {
+      padding: 7px;
+      background: transparent;
+      color: #3a5660;
+      font-weight: 600;
+    }
+    .joystick-preview { position: absolute; z-index: 4; border: 2px solid #9deee3; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; box-shadow: 0 0 0 1px #0009; }
+    .joystick-preview::after { content: ''; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; border-radius: 50%; background: #9deee3; transform: translate(-50%, -50%); }
+    .joystick-preview[hidden] { display: none; }
+    .joystick-preview.editing { pointer-events: auto; touch-action: none; cursor: move; }
+    .joystick-handle { display: none; position: absolute; right: 0; top: 50%; width: 28px; height: 28px; transform: translate(50%, -50%); border: 2px solid #18333b; border-radius: 50%; background: #9deee3; cursor: ew-resize; }
+    .editing > .joystick-handle { display: block; }
+    .joystick-directions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .joystick-item { display: grid; gap: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
+    .keyboard-section select { width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: #101822; color: var(--text); }
+    .launcher-apps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px 4px;
+      padding: 24px 0 16px;
+    }
+    .launcher-apps button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      width: 100%;
+      min-width: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--text);
+      border: 0;
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1.25;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    .app-icon {
+      display: grid;
+      place-items: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 18px;
+      background: var(--icon-bg, #465b7c);
+      color: var(--icon-color, #fff);
+      box-shadow: 0 5px 12px #0003, inset 0 1px #fff3;
+      transition: transform 120ms ease, filter 120ms ease;
+    }
+    .launcher-apps button:not(:disabled):hover .app-icon { transform: translateY(-2px); filter: brightness(1.12); }
+    .launcher-apps button:focus-visible { outline: 2px solid #9deee3; outline-offset: 4px; border-radius: 8px; }
+    .app-icon svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .launcher-apps button:disabled { opacity: 0.4; }
+    .launcher-feedback { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 20; display: grid; gap: 8px; pointer-events: none; }
+    .launcher-feedback .status, .launcher-feedback .audio-status { min-height: 0; padding: 12px 16px; border: 1px solid #ffffff20; border-radius: 16px; background: #263b4af5; box-shadow: 0 4px 16px #0008; font-size: 13px; overflow-wrap: anywhere; }
+    .launcher-feedback .status:not([hidden]), .launcher-feedback .audio-status:not([hidden]) { animation: notification-in 250ms ease-out; }
+    @keyframes notification-in { from { opacity: 0; transform: translateY(-100%); } to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) { .launcher-feedback .status, .launcher-feedback .audio-status { animation: none !important; } }
+    .launcher-panels > details:not([open]) { display: none; }
+    .launcher-panels > details {
+      margin-top: 16px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+    .launcher-panels > details > summary { display: none; }
+    .launcher-panel-header { display: flex; align-items: center; gap: 12px; }
+    .launcher-panel-header[hidden] { display: none; }
+    .launcher-panel-header button {
+      flex: none;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border-radius: 50%;
+      background: #ffffff19;
+      color: var(--text);
+      font-size: 24px;
+    }
+    .launcher-panel-header h2 { margin: 0; font-size: 18px; }
+    .launcher-panels .settings-grid { grid-template-columns: minmax(0, 1fr); }
+    .launcher-panels .stream-metrics { padding-top: 10px; }
+    .connection-stages { display: grid; gap: 5px; margin-top: 12px; font-size: 12px; }
+    .connection-stage { display: flex; justify-content: space-between; gap: 12px; color: #b7c5d3; }
+    .connection-stage output { text-align: right; }
+    .connection-stage output[data-state="ok"] { color: #74e39a; }
+    .connection-stage output[data-state="waiting"] { color: var(--warn); }
+    .connection-stage output[data-state="error"] { color: var(--danger); }
+    .usage-card { margin-top: 12px; padding: 12px; background: #101822; border: 1px solid var(--line); border-radius: 10px; }
+    .usage-card h3 { margin: 0 0 8px; font-size: 14px; }
+    .usage-total { font-size: 26px; font-weight: 700; }
+    .usage-breakdown, .usage-note { color: #b7c5d3; font-size: 12px; line-height: 1.5; }
+    .usage-plot { display: grid; grid-template-columns: 72px minmax(0, 1fr); margin: 12px 0 4px; }
+    .usage-scale { display: flex; flex-direction: column; justify-content: space-between; height: 120px; box-sizing: border-box; padding: 10px 6px 10px 0; color: #b7c5d3; font-size: 11px; text-align: right; }
+    .usage-graph { display: block; width: 100%; height: 120px; }
+    .usage-graph .grid { stroke: #ffffff25; stroke-width: 1; }
+    .usage-graph .line { fill: none; stroke: #69decf; stroke-width: 3; vector-effect: non-scaling-stroke; }
+    .usage-axis { display: flex; justify-content: space-between; margin-left: 72px; color: #b7c5d3; font-size: 11px; }
+    .navigation-controls {
+      flex: none;
+      gap: 0;
+      border-radius: 0;
+      background: #090f17d9;
+      border-top: 1px solid #ffffff12;
+      padding: 0 12px;
+    }
+    .navigation-controls button { min-height: 54px; }
+    @media (min-width: 900px) {
+      body { grid-template-columns: minmax(300px, 360px) minmax(0, 1fr); }
+      .controls { max-height: none; min-height: 0; overflow: hidden; }
+    }
+    @media (max-width: 899px) {
+      .controls { max-height: min(72vh, 640px); min-height: 340px; }
+      .launcher-scroll { padding-top: 16px; }
+      .launcher-header { padding-bottom: 14px; }
+      .launcher-clock { font-size: 30px; }
+      .launcher-apps { padding-top: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <input id="audioEnabled" type="checkbox" hidden />
+  <section class="controls">
+    <div class="launcher-scroll">
+    <div id="launcherHome">
+    <div class="launcher-header" aria-hidden="true">
+      <div id="launcherClock" class="launcher-clock"></div>
+      <div id="launcherDate" class="launcher-date"></div>
+    </div>
+    <div class="launcher-search">
+      <button id="connectBtn" type="button" data-state="idle" aria-label="接続する" title="接続する"><svg viewBox="0 0 24 24" aria-hidden="true"><g id="connectIcon"><path d="M10 13.5l4-3M8.5 16.5l-1.2 1.2a4 4 0 0 1-5.7-5.6l3.3-3.3a4 4 0 0 1 5.7 0M15.5 7.5l1.2-1.2a4 4 0 0 1 5.7 5.6l-3.3 3.3a4 4 0 0 1-5.7 0"/></g><g id="disconnectIcon" style="display:none"><path d="M3 3l18 18M8.5 16.5l-1.2 1.2a4 4 0 0 1-5.7-5.6l3.3-3.3M15.5 7.5l1.2-1.2a4 4 0 0 1 5.7 5.6l-3.3 3.3"/></g></svg></button>
+      <input id="pairingCode" type="password" autocomplete="off" placeholder="接続コード" aria-label="接続コード" />
+      <button id="togglePairingCode" type="button" aria-label="接続コードを表示" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path id="codeVisibilitySlash" d="M3 3l18 18"/></svg></button>
+    </div>
+    <div class="launcher-apps" aria-label="操作">
+      <button id="refreshBtn" type="button" disabled><span class="app-icon" style="--icon-bg:#5488b1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M19 12a7 7 0 1 1-2-5"/></svg></span><span class="app-label">再描画</span></button>
+      <button id="screenshotBtn" type="button" disabled><span class="app-icon" style="--icon-bg:#628caa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3"/></svg></span><span class="app-label">スクショ</span></button>
+      <button id="rotateBtn" type="button" title="映像を横向きにする" aria-label="映像を横向きにする" aria-pressed="false"><span class="app-icon" style="--icon-bg:#9275ac"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="6" width="8" height="12" rx="1" transform="rotate(-35 12 12)"/><path d="M4 10a8 8 0 0 1 10-6M20 14a8 8 0 0 1-10 6"/></svg></span><span class="app-label">回転</span></button>
+      <button id="fullscreenBtn" type="button" title="全画面表示" aria-label="全画面表示"><span class="app-icon" style="--icon-bg:#b38860"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></span><span class="app-label">全画面</span></button>
+      <button id="audioBtn" type="button" disabled><span class="app-icon" style="--icon-bg:#a96880"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg></span><span class="app-label">音声を再生</span></button>
+      <button type="button" data-panel="mediaSettingsPanel" aria-expanded="false" aria-controls="mediaSettingsPanel"><span class="app-icon" style="--icon-bg:#607f96"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="8" cy="18" r="2" fill="currentColor"/></svg></span><span class="app-label">映像</span></button>
+      <button type="button" data-panel="keyboardPanel" aria-expanded="false" aria-controls="keyboardPanel"><span class="app-icon" style="--icon-bg:#7388a8"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M18 10h.01M7 13h.01M11 13h.01M15 13h.01M8 16h8"/></svg></span><span class="app-label">キーボード</span></button>
+      <button type="button" data-panel="proxyPanel" aria-expanded="false" aria-controls="proxyPanel"><span class="app-icon" style="--icon-bg:#6c9c8b"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span class="app-label">プロキシ</span></button>
+      <button type="button" data-panel="connectionPanel" aria-expanded="false" aria-controls="connectionPanel"><span class="app-icon" style="--icon-bg:#568e8d"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 12h10M10 8l2-2 2 2M10 16l2 2 2-2"/></svg></span><span class="app-label">接続状況</span></button>
+      <button type="button" data-panel="metricsPanel" aria-expanded="false" aria-controls="metricsPanel"><span class="app-icon" style="--icon-bg:#ad865f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-7"/></svg></span><span class="app-label">通信状態</span></button>
+      <button type="button" data-panel="manualPanel" aria-expanded="false" aria-controls="manualPanel"><span class="app-icon" style="--icon-bg:#85839c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/><circle cx="18" cy="17" r="2"/></svg></span><span class="app-label">手動接続</span></button>
+    </div>
+    </div>
+    <div id="launcherPanelHeader" class="launcher-panel-header" hidden>
+      <button id="launcherBack" type="button" aria-label="操作パネルのホームへ戻る">‹</button>
+      <h2 id="launcherPanelTitle"></h2>
+    </div>
+    <div class="launcher-panels">
+    <details id="mediaSettingsPanel" class="media-settings">
+      <summary>映像</summary>
+      <div class="settings-grid">
+        <div class="setting"><label for="qualitySetting">映像品質 <output id="qualitySettingValue">50%</output></label><input id="qualitySetting" type="range" min="20" max="100" value="50" disabled /></div>
+        <div class="setting"><label for="resolutionSetting">映像解像度 <output id="resolutionSettingValue">50%</output></label><input id="resolutionSetting" type="range" min="25" max="100" step="5" value="50" disabled /></div>
+        <div class="setting"><label for="fpsSetting">最大フレームレート <output id="fpsSettingValue">20 fps</output></label><input id="fpsSetting" type="range" min="10" max="60" value="20" disabled /></div>
+        <div class="setting"><label for="audioRateSetting">音声の品質 <output id="audioRateSettingValue">16 kHz / 24 kbps</output></label><input id="audioRateSetting" type="range" min="16" max="48" step="4" value="16" disabled /></div>
+      </div>
+    </details>
+    <details id="keyboardPanel" class="manual-connection keyboard-settings">
+      <summary>キーボード</summary>
+      <div class="keyboard-section">
+        <h3>文字入力</h3>
+        <label class="keyboard-toggle"><input id="textInputEnabled" type="checkbox" /> 文字入力を有効にする</label>
+        <textarea id="remoteTextInput" aria-label="Androidへの文字入力" placeholder="Androidの入力欄を選択" maxlength="4096" disabled></textarea>
+        <button id="textInputReload" type="button" hidden>Androidから読み直す</button>
+        <div id="textInputStatus" class="keyboard-feedback" role="status"></div>
+      </div>
+      <div class="keyboard-section">
+        <h3>キー割り当て</h3>
+        <div id="inputOrientation" class="keyboard-feedback"></div>
+        <label class="keyboard-toggle"><input id="keyMappingEnabled" type="checkbox" disabled /> キーによるタッチ操作を有効にする</label>
+        <button id="addKeyMapping" type="button" disabled>キーを登録</button>
+        <div id="keyMappingStatus" class="keyboard-feedback" role="status"></div>
+        <div id="keyMappingList"></div>
+      </div>
+      <div class="keyboard-section">
+        <h3>ジョイスティック</h3>
+        <div id="joystickOrientation" class="keyboard-feedback"></div>
+        <label class="keyboard-toggle"><input id="joystickEnabled" type="checkbox" disabled /> ジョイスティックを有効にする</label>
+        <button id="joystickEditGame" type="button" disabled>ジョイスティックを追加</button>
+        <button id="joystickEditDone" type="button" hidden>配置を保存</button>
+        <button id="joystickEditCancel" type="button" hidden>キャンセル</button>
+        <div id="joystickList"></div>
+        <div id="joystickStatus" class="keyboard-feedback" role="status"></div>
+      </div>
+      <div class="keyboard-section">
+        <h3>操作マクロ</h3>
+        <label class="keyboard-toggle"><input id="macroEnabled" type="checkbox" disabled /> マクロを有効にする</label>
+        <div>
+          <button id="macroRecordBtn" type="button" disabled>記録</button>
+          <button id="macroPlayBtn" type="button" disabled>再生</button>
+          <button id="macroStopBtn" type="button" disabled>停止</button>
+        </div>
+        <label class="keyboard-toggle"><input id="macroRepeat" type="checkbox" disabled /> くり返し再生</label>
+        <div id="macroStatus" class="keyboard-feedback" role="status">接続中のみ使用できます。</div>
+      </div>
+    </details>
+    <details id="connectionPanel" class="manual-connection">
+      <summary>接続状況</summary>
+      <div class="connection-stages" aria-label="接続状況">
+        <div class="connection-stage"><span>接続準備</span><output id="stageSignaling">停止</output></div>
+        <div class="connection-stage"><span>Android端末</span><output id="stageAndroid">未接続</output></div>
+        <div class="connection-stage"><span>端末間の接続</span><output id="stagePeer">未接続</output></div>
+        <div class="connection-stage"><span>操作</span><output id="stageControl">未接続</output></div>
+        <div class="connection-stage"><span>映像</span><output id="stageVideo">未受信</output></div>
+      </div>
+    </details>
+    <details id="metricsPanel" class="manual-connection">
+      <summary>通信状態</summary>
+    <div class="usage-card">
+      <h3>今回の通信量（目安）</h3>
+      <div id="usageTotal" class="usage-total">計測待ち</div>
+      <div id="usageBreakdown" class="usage-breakdown">送信 -- / 受信 --</div>
+      <div class="usage-plot">
+      <div class="usage-scale" aria-hidden="true"><span id="usageScaleMax">--</span><span id="usageScaleMid">--</span><span>0 B/秒</span></div>
+      <svg id="usageGraph" class="usage-graph" viewBox="0 0 300 110" preserveAspectRatio="none" role="img" aria-label="1秒あたりの通信量の推移">
+        <path class="grid" d="M0 10 H300 M0 55 H300 M0 100 H300"/>
+        <path id="usageGraphLine" class="line" d=""/>
+      </svg>
+      </div>
+      <div class="usage-axis"><span>開始</span><span id="usageElapsed">0秒</span></div>
+      <div id="usageNote" class="usage-note" role="status"></div>
+    </div>
+    <div class="stream-metrics" aria-label="映像の状態">
+      <div class="metric"><span class="metric-label">受信速度</span><strong id="fpsValue" class="metric-value">-- fps</strong></div>
+      <div class="metric"><span class="metric-label">応答時間</span><strong id="latencyValue" class="metric-value">-- ms</strong></div>
+      <div class="metric"><span class="metric-label">ビューア表示画素</span><strong id="qualityValue" class="metric-value">待機中</strong></div>
+      <div id="resolutionValue" class="resolution">受信映像: --</div>
+    </div>
+    </details>
+    <details id="proxyPanel" class="manual-connection">
+      <summary>プロキシ <span id="proxySummary">未接続</span></summary>
+      <div class="proxy-control" aria-label="プロキシ操作">
+        <button id="proxyBtn" type="button" disabled>プロキシ</button>
+        <div id="proxyStatus" class="proxy-status" role="status">未接続</div>
+      </div>
+    </details>
+    <details id="manualPanel" class="manual-connection">
+      <summary>通常接続ができない場合</summary>
+      <textarea id="manualOffer" autocomplete="off" spellcheck="false" placeholder="Androidアプリの接続情報を貼り付け"></textarea>
+      <button id="manualConnectBtn" type="button">返答を作成</button>
+      <textarea id="manualAnswer" readonly spellcheck="false" placeholder="作成された返答がここに表示されます"></textarea>
+      <button id="copyManualAnswerBtn" type="button" disabled>返答をコピー</button>
+    </details>
+    </div>
+    </div>
+    <div class="launcher-feedback">
+      <div id="status" class="status warn" role="status" hidden></div>
+      <div id="audioStatus" class="audio-status" role="status" hidden></div>
+    </div>
+    <div class="navigation-controls" aria-label="Androidナビゲーション">
+      <button id="backBtn" type="button" title="戻る" aria-label="戻る" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12 19 4v16z"/></svg></button>
+      <button id="homeBtn" type="button" title="ホーム" aria-label="ホーム" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg></button>
+      <button id="recentsBtn" type="button" title="アプリ切替" aria-label="アプリ切替" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="1"/></svg></button>
+    </div>
+  </section>
+
+  <section class="viewer">
+    <video id="remoteVideo" autoplay playsinline muted></video>
+    <canvas id="screen" width="540" height="960" tabindex="0" aria-label="遠隔画面"></canvas>
+    <div id="joystickPreview" class="joystick-preview" aria-label="ゲーム内スティックの配置" hidden><div class="joystick-handle" aria-label="大きさを変更"></div></div>
+  </section>
+  <footer class="site-footer">ver2.0.0 · Ⓒao 2026</footer>
+
+  
+
+  <script>
+    const SIGNALING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbysidDZxflxRm2_w0rtj4oucMn2u8E5URpU-JemYFhMFCJSlvvwpgQn2ED-yNNsHAtt/exec';
+    const viewerEl = document.querySelector('.viewer');
+    const connectBtn = document.getElementById('connectBtn');
+    const manualOfferEl = document.getElementById('manualOffer');
+    const manualAnswerEl = document.getElementById('manualAnswer');
+    const manualConnectBtn = document.getElementById('manualConnectBtn');
+    const copyManualAnswerBtn = document.getElementById('copyManualAnswerBtn');
+    const pairingCodeEl = document.getElementById('pairingCode');
+    const statusEl = document.getElementById('status');
+    const canvas = document.getElementById('screen');
+    const ctx = canvas.getContext('2d', { alpha: true });
+    const remoteVideo = document.getElementById('remoteVideo');
+    const screenshotBtn = document.getElementById('screenshotBtn');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const rotateBtn = document.getElementById('rotateBtn');
+    const fpsValueEl = document.getElementById('fpsValue');
+    const latencyValueEl = document.getElementById('latencyValue');
+    const qualityValueEl = document.getElementById('qualityValue');
+    const resolutionValueEl = document.getElementById('resolutionValue');
+    const audioBtn = document.getElementById('audioBtn');
+    const audioStatusEl = document.getElementById('audioStatus');
+    const proxyBtn = document.getElementById('proxyBtn');
+    const proxyStatusEl = document.getElementById('proxyStatus');
+    const proxySummaryEl = document.getElementById('proxySummary');
+    const macroEnabled = document.getElementById('macroEnabled');
+    const macroRecordBtn = document.getElementById('macroRecordBtn');
+    const macroPlayBtn = document.getElementById('macroPlayBtn');
+    const macroStopBtn = document.getElementById('macroStopBtn');
+    const macroRepeat = document.getElementById('macroRepeat');
+    const macroStatus = document.getElementById('macroStatus');
+    const mediaSettingsInputs = {
+      quality: document.getElementById('qualitySetting'),
+      resolution: document.getElementById('resolutionSetting'),
+      fps: document.getElementById('fpsSetting'),
+      audioSampleRate: document.getElementById('audioRateSetting'),
+    };
+    const mediaSettingsOutputs = {
+      quality: document.getElementById('qualitySettingValue'),
+      resolution: document.getElementById('resolutionSettingValue'),
+      fps: document.getElementById('fpsSettingValue'),
+      audioSampleRate: document.getElementById('audioRateSettingValue'),
+    };
+    const navigationButtons = [
+      [document.getElementById('backBtn'), 'back', '戻る'],
+      [document.getElementById('homeBtn'), 'home', 'ホーム'],
+      [document.getElementById('recentsBtn'), 'recents', 'アプリ切替'],
+    ];
+    const launcherButtons = document.querySelectorAll('[data-panel]');
+    const launcherHome = document.getElementById('launcherHome');
+    const launcherPanelHeader = document.getElementById('launcherPanelHeader');
+    const launcherPanelTitle = document.getElementById('launcherPanelTitle');
+    const launcherBack = document.getElementById('launcherBack');
+    function showLauncherHome() {
+      for (const button of launcherButtons) {
+        document.getElementById(button.dataset.panel).open = false;
+        button.setAttribute('aria-expanded', 'false');
+      }
+      if (waitingForMappingPoint || mappingPoint) cancelKeyMapping('キーの登録をキャンセルしました。');
+      cancelJoystickSetup();
+      launcherPanelHeader.hidden = true;
+      launcherHome.hidden = false;
+      document.querySelector('.launcher-scroll').scrollTop = 0;
+    }
+    launcherBack.addEventListener('click', showLauncherHome);
+    for (const button of launcherButtons) {
+      const panel = document.getElementById(button.dataset.panel);
+      button.addEventListener('click', () => {
+        for (const other of launcherButtons) {
+          document.getElementById(other.dataset.panel).open = false;
+        }
+        launcherHome.hidden = true;
+        launcherPanelHeader.hidden = false;
+        launcherPanelTitle.textContent = button.querySelector('.app-label').textContent;
+        panel.open = true;
+        document.querySelector('.launcher-scroll').scrollTop = 0;
+        launcherBack.focus();
+      });
+      panel.addEventListener('toggle', () => {
+        button.setAttribute('aria-expanded', String(panel.open));
+      });
+    }
+    function updateLauncherClock() {
+      const now = new Date();
+      document.getElementById('launcherClock').textContent =
+        new Intl.DateTimeFormat('ja-JP', { hour: '2-digit', minute: '2-digit', hour12: false }).format(now);
+      document.getElementById('launcherDate').textContent =
+        new Intl.DateTimeFormat('ja-JP', { month: 'long', day: 'numeric', weekday: 'short' }).format(now);
+    }
+    updateLauncherClock();
+    setInterval(updateLauncherClock, 30000);
+    const audioEnabled = document.getElementById('audioEnabled');
+    let peerConnection = null;
+    let controlChannel = null;
+    let audioChannel = null;
+    let videoChannel = null;
+    let signalClientId = null;
+    let lastSignalPollAt = 0;
+    let signalPollTimer = null;
+    let signalPollInFlight = false;
+    let pendingIceCandidates = [];
+    let signalSendQueue = Promise.resolve();
+    let viewerClosing = false;
+    let reconnectTimer = null;
+    let manualConnectionActive = false;
+    let connectionRequested = false;
+    let connectionGeneration = 0;
+    let pendingSignalRegister = null;
+    let signalingStatus = 'idle';
+    let signalPeerOnline = false;
+    let proxyState = null;
+    let proxyRequestId = 0;
+    let proxyPendingId = null;
+    let proxyTimer = null;
+    let screenshotRequestId = 0;
+    let screenshotPendingId = null;
+    const MAX_MACRO_ACTIONS = 3000;
+    const MAX_MACRO_DURATION_MS = 5 * 60 * 1000;
+    const MACRO_MOVE_INTERVAL_MS = 40;
+    let macroActions = [];
+    let macroRecording = false;
+    let macroPlaying = false;
+    let macroRecordTimer = null;
+    let macroRecordStartedAt = 0;
+    let macroLastActionAt = 0;
+    let macroLastMoveAt = new Map();
+    let macroPlaybackGeneration = 0;
+    let macroPlaybackTimer = null;
+    let macroPlaybackResolve = null;
+    let macroReplayPointers = new Map();
+    let macroStatusText = '';
+
+    function setConnectionState(state) {
+      connectBtn.dataset.state = state;
+      const labels = {
+        idle: '接続する',
+        connecting: '接続中。押すと解除',
+        reconnecting: '再接続中。押すと解除',
+        connected: '接続済み。押すと解除',
+      };
+      const label = labels[state];
+      document.getElementById('connectIcon').style.display = state === 'idle' ? '' : 'none';
+      document.getElementById('disconnectIcon').style.display = state === 'idle' ? 'none' : '';
+      connectBtn.setAttribute('aria-label', label);
+      connectBtn.title = label;
+    }
+
+    function setConnectionRequested(requested) {
+      connectionRequested = requested;
+      setConnectionState(requested ? 'connecting' : 'idle');
+      pairingCodeEl.readOnly = requested;
+    }
+
+    function renderConnectionStages() {
+      const peer = peerConnection;
+      const requested = connectionRequested && !viewerClosing;
+      const manual = requested && manualConnectionActive;
+      const connected = peer?.connectionState === 'connected';
+      const channelOpen = controlChannel?.readyState === 'open';
+      const videoOpen = videoChannel?.readyState === 'open' || !!remoteVideo.srcObject;
+      const values = {
+        stageSignaling: !requested ? ['停止', 'idle']
+          : manual ? ['手動接続', 'ok']
+          : signalingStatus === 'ready' ? ['接続済み', 'ok']
+          : signalingStatus === 'error' ? ['応答なし', 'error'] : ['接続中', 'waiting'],
+        stageAndroid: !requested ? ['未接続', 'idle']
+          : manual ? (peer?.remoteDescription ? ['接続情報を受信', 'ok'] : ['接続情報待ち', 'waiting'])
+          : signalPeerOnline || peer?.remoteDescription ? ['確認済み', 'ok'] : ['待機中', 'waiting'],
+        stagePeer: connected ? ['接続済み', 'ok']
+          : peer?.connectionState === 'failed' ? ['接続失敗', 'error']
+          : requested ? ['接続待ち', 'waiting'] : ['未接続', 'idle'],
+        stageControl: channelOpen ? ['開通', 'ok']
+          : requested ? ['開通待ち', 'waiting'] : ['未接続', 'idle'],
+        stageVideo: hasReceivedFrame && videoOpen ? ['受信済み', 'ok']
+          : requested ? [videoOpen ? '映像待ち' : '開通待ち', 'waiting'] : ['未受信', 'idle'],
+      };
+      for (const [id, [text, state]] of Object.entries(values)) {
+        const element = document.getElementById(id);
+        element.textContent = text;
+        element.dataset.state = state;
+      }
+    }
+    const togglePairingCode = document.getElementById('togglePairingCode');
+    togglePairingCode.addEventListener('click', () => {
+      const show = pairingCodeEl.type === 'password';
+      pairingCodeEl.type = show ? 'text' : 'password';
+      document.getElementById('codeVisibilitySlash').style.display = show ? 'none' : '';
+      togglePairingCode.setAttribute('aria-label', show ? '接続コードを非表示' : '接続コードを表示');
+      togglePairingCode.setAttribute('aria-pressed', String(show));
+    });
+
+    function buildViewerUrl(endpoint, code) {
+      let parsed;
+      try {
+        parsed = new URL(endpoint);
+      } catch (_) {
+        return null;
+      }
+      const scheme = parsed.protocol === 'http:' ? 'ws:' : 'wss:';
+      let path = parsed.pathname;
+      if (!path || path === '/') {
+        path = '/ws';
+      }
+      if (!path.endsWith('/')) {
+        path += '/';
+      }
+      parsed.protocol = scheme;
+      parsed.pathname = `${path}viewer`;
+      parsed.search = '';
+      parsed.searchParams.set('code', code);
+      return parsed.toString();
+    }
+
+
+    let socket = null;
+    let frameW = canvas.width;
+    let frameH = canvas.height;
+    let frameCrop = null;
+    const cropDetectionCanvas = document.createElement('canvas');
+    let latestBitmap = null;
+    let lastBitmap = null;
+    let rafScheduled = false;
+    const activePointers = new Map();
+    const textInputEnabled = document.getElementById('textInputEnabled');
+    const remoteTextInput = document.getElementById('remoteTextInput');
+    const textInputStatus = document.getElementById('textInputStatus');
+    const textInputReload = document.getElementById('textInputReload');
+    const keyMappingEnabled = document.getElementById('keyMappingEnabled');
+    const addKeyMapping = document.getElementById('addKeyMapping');
+    const keyMappingStatus = document.getElementById('keyMappingStatus');
+    const keyMappingList = document.getElementById('keyMappingList');
+    const keyMappings = { portrait: new Map(), landscape: new Map() };
+    const heldKeys = new Map();
+    const joystickEnabled = document.getElementById('joystickEnabled');
+    const joystickEditGame = document.getElementById('joystickEditGame');
+    const joystickEditDone = document.getElementById('joystickEditDone');
+    const joystickEditCancel = document.getElementById('joystickEditCancel');
+    const joystickPreview = document.getElementById('joystickPreview');
+    const keyboardPanel = document.getElementById('keyboardPanel');
+    const joystickStatus = document.getElementById('joystickStatus');
+    const joystickList = document.getElementById('joystickList');
+    const joysticks = { portrait: [], landscape: [] };
+    const joystickHeld = new Map();
+    let joystick = null;
+    let inputOrientation = null;
+    let joystickSetup = null;
+    let joystickEditSnapshot = null;
+    let joystickEditIsNew = false;
+    let joystickEditPointer = null;
+    let mappingPoint = null;
+    let waitingForMappingPoint = false;
+    let nextKeyPointerId = -1;
+    let nextTextInputId = 0;
+    let composingText = false;
+    let textSyncState = null;
+    let textSyncPending = null;
+    let textSyncDirty = false;
+    let textSyncConflict = false;
+    let textSyncUnsaved = false;
+    let textSyncSelectionLocal = false;
+    let textSyncPoll = null;
+    let textSyncTimeout = null;
+    let frameSequence = 0;
+    let streamFormat = 'jpeg';
+    let decoder = null;
+    let videoTimeout = null;
+    let videoTimestamp = 0;
+    let audioContext = null;
+    let audioSampleRate = 16000;
+    let audioWireCodec = 'pcm';
+    let audioHasFormatMessages = false;
+    let audioDecoder = null;
+    let audioTimestamp = 0;
+    let opusFailed = false;
+    let audioNextTime = 0;
+    let audioPending = false;
+    let audioStreaming = false;
+    let audioPlaybackRequested = false;
+    let audioPacketsReceived = 0;
+    let audioPacketsInWindow = 0;
+    let audioPacketsPerSecond = 0;
+    let audioQueuedInWindow = 0;
+    let audioQueuedPerSecond = 0;
+    let audioPacketWindowStartedAt = performance.now();
+    let audioLastPacketAt = 0;
+    let mediaSettingsTimer = null;
+    let hostConnected = false;
+    let hasReceivedFrame = false;
+    let connectionTimeout = null;
+    let latestHostStats = null;
+    let latestRelayStats = null;
+    let receivedBinaryCount = 0;
+    let lastBinarySize = 0;
+    let lastFrameIssue = null;
+    let hostSendFps = 0;
+    let relayForwardFps = 0;
+    let viewerFps = 0;
+    let viewerFramesInWindow = 0;
+    let viewerWindowStartedAt = performance.now();
+    let lastViewerFrameAt = 0;
+    let videoFrameObserverToken = 0;
+    let latencyTimer = null;
+    let screenHeartbeatTimer = null;
+    let latencyProbeId = 0;
+    let lastLatencyPongAt = 0;
+    const latencyProbes = new Map();
+    let rotationMode = 'normal';
+    const pointerStartDelayMs = 180;
+    const pointerMoveThreshold = 6;
+
+    let usageSession = null;
+    const usagePeers = new WeakMap();
+    const usageTotalEl = document.getElementById('usageTotal');
+    const usageBreakdownEl = document.getElementById('usageBreakdown');
+    const usageElapsedEl = document.getElementById('usageElapsed');
+    const usageNoteEl = document.getElementById('usageNote');
+    const usageGraphLine = document.getElementById('usageGraphLine');
+    const usageScaleMax = document.getElementById('usageScaleMax');
+    const usageScaleMid = document.getElementById('usageScaleMid');
+
+    function formatBytes(bytes) {
+      if (bytes < 1000) return `${Math.round(bytes)} B`;
+      if (bytes < 1000000) return `${(bytes / 1000).toFixed(1)} KB`;
+      if (bytes < 1000000000) return `${(bytes / 1000000).toFixed(2)} MB`;
+      return `${(bytes / 1000000000).toFixed(2)} GB`;
+    }
+
+    function formatRate(bytes) {
+      return `${bytes < 10 ? `${Math.round(bytes * 10) / 10} B` : formatBytes(bytes)}/秒`;
+    }
+
+    function renderUsage(session) {
+      if (usageSession !== session) return;
+      const elapsed = Math.floor(((session.endedAt ?? performance.now()) - session.startedAt) / 1000);
+      usageElapsedEl.textContent = elapsed >= 60
+        ? `${Math.floor(elapsed / 60)}分${elapsed % 60}秒`
+        : `${elapsed}秒`;
+      usageTotalEl.textContent = session.hasStats ? formatBytes(session.sent + session.received) : '計測待ち';
+      usageBreakdownEl.textContent = session.hasStats
+        ? `送信 ${formatBytes(session.sent)} / 受信 ${formatBytes(session.received)}`
+        : '送信 -- / 受信 --';
+      usageNoteEl.textContent = [session.error, session.partial ? '一部の通信量を取得できていない場合があります。' : null].filter(Boolean).join(' ');
+      const points = session.points;
+      if (points.length < 2) {
+        usageGraphLine.setAttribute('d', '');
+        usageScaleMax.textContent = '--';
+        usageScaleMid.textContent = '--';
+        return;
+      }
+      const maxTime = Math.max(1, points[points.length - 1].time);
+      const maxRate = Math.max(1, ...points.map(point => point.rate));
+      const magnitude = 10 ** Math.floor(Math.log10(maxRate));
+      const scale = Math.ceil(maxRate / magnitude * 2) / 2 * magnitude;
+      usageScaleMax.textContent = formatRate(scale);
+      usageScaleMid.textContent = formatRate(scale / 2);
+      usageGraphLine.setAttribute('d', points.map((point, index) =>
+        `${index ? 'L' : 'M'}${(point.time / maxTime * 300).toFixed(1)} ${(100 - point.rate / scale * 90).toFixed(1)}`
+      ).join(' '));
+    }
+
+    function startUsage() {
+      if (usageSession?.timer) clearInterval(usageSession.timer);
+      const session = {
+        startedAt: performance.now(), endedAt: null, sent: 0, received: 0,
+        hasStats: false, error: null, partial: false, points: [{ time: 0, rate: 0 }],
+        lastSampleAt: performance.now(), lastSampleBytes: 0, timer: null,
+      };
+      usageSession = session;
+      session.timer = setInterval(() => {
+        if (peerConnection) void sampleUsage(peerConnection, session);
+        renderUsage(session);
+      }, 1000);
+      renderUsage(session);
+      return session;
+    }
+
+    function recordUsageRate(session, now, force = false) {
+      const elapsed = now - session.lastSampleAt;
+      if (elapsed < 950 && !force) return;
+      const total = session.sent + session.received;
+      if (elapsed <= 0 || (force && total === session.lastSampleBytes)) return;
+      session.points.push({
+        time: now - session.startedAt,
+        rate: (total - session.lastSampleBytes) * 1000 / Math.max(force ? 1000 : 1, elapsed),
+      });
+      session.lastSampleAt = now;
+      session.lastSampleBytes = total;
+      if (session.points.length > 3600) {
+        session.points = session.points.filter((_, index) => index % 2 === 0 || index === session.points.length - 1);
+      }
+    }
+
+    async function sampleUsage(peer, session) {
+      if (!peer || !session || session.endedAt !== null || session !== usageSession) return;
+      let state = usagePeers.get(peer);
+      if (!state) {
+        state = { counters: new Map(), pending: null };
+        usagePeers.set(peer, state);
+      }
+      if (state.pending) return state.pending;
+      const pending = (async () => {
+        try {
+          const stats = await peer.getStats();
+          if (session.endedAt !== null || session !== usageSession) return;
+          let found = false;
+          stats.forEach(report => {
+            if (report.type !== 'transport' ||
+                !Number.isFinite(report.bytesSent) || !Number.isFinite(report.bytesReceived)) return;
+            found = true;
+            const previous = state.counters.get(report.id) || { sent: 0, received: 0 };
+            session.sent += report.bytesSent >= previous.sent ? report.bytesSent - previous.sent : report.bytesSent;
+            session.received += report.bytesReceived >= previous.received ? report.bytesReceived - previous.received : report.bytesReceived;
+            state.counters.set(report.id, { sent: report.bytesSent, received: report.bytesReceived });
+          });
+          if (found) {
+            session.hasStats = true;
+            session.error = null;
+            recordUsageRate(session, performance.now());
+          } else if (peer.connectionState === 'connected') {
+            session.error = 'このブラウザーでは通信量を取得できません。';
+          }
+          renderUsage(session);
+        } catch (error) {
+          if (session.endedAt !== null || session !== usageSession) return;
+          session.error = '通信量を取得できませんでした。';
+          console.warn('通信量の取得に失敗しました:', error);
+          renderUsage(session);
+        }
+      })();
+      state.pending = pending;
+      try {
+        await pending;
+      } finally {
+        if (state.pending === pending) state.pending = null;
+      }
+    }
+
+    function finishUsage(session) {
+      if (!session || session.endedAt !== null) return;
+      clearInterval(session.timer);
+      session.timer = null;
+      session.endedAt = performance.now();
+      if (session.hasStats) recordUsageRate(session, session.endedAt, true);
+      if (!session.hasStats && !session.error) session.error = '通信量を計測できませんでした。';
+      renderUsage(session);
+    }
+
+    function renderPipelineStatus() {
+      if (!lastViewerFrameAt || performance.now() - lastViewerFrameAt > 1500) {
+        viewerFps = 0;
+      }
+      fpsValueEl.textContent = lastViewerFrameAt ? `${viewerFps} fps` : '-- fps';
+      updateQualityDisplay();
+    }
+
+    function recordViewerFrame() {
+      const now = performance.now();
+      viewerFramesInWindow++;
+      lastViewerFrameAt = now;
+      const elapsed = now - viewerWindowStartedAt;
+      if (elapsed >= 1000) {
+        viewerFps = Math.round(viewerFramesInWindow * 1000 / elapsed);
+        viewerFramesInWindow = 0;
+        viewerWindowStartedAt = now;
+      }
+      renderPipelineStatus();
+    }
+
+    function updateQualityDisplay() {
+      const width = remoteVideo.videoWidth || frameW;
+      const height = remoteVideo.videoHeight || frameH;
+      if ((!hasReceivedFrame && !remoteVideo.srcObject) || width < 2 || height < 2) {
+        qualityValueEl.textContent = '待機中';
+        resolutionValueEl.textContent = '受信映像: --';
+        return;
+      }
+      const target = remoteVideo.srcObject ? remoteVideo : canvas;
+      const bounds = target.getBoundingClientRect();
+      const rotated = viewerEl.classList.contains('rotated');
+      const sourceWidth = target === canvas ? canvas.width : width;
+      const sourceHeight = target === canvas ? canvas.height : height;
+      const displaySourceWidth = rotated ? sourceHeight : sourceWidth;
+      const displaySourceHeight = rotated ? sourceWidth : sourceHeight;
+      const pixelRatio = window.devicePixelRatio || 1;
+      const scale = Math.min(bounds.width / displaySourceWidth, bounds.height / displaySourceHeight);
+      const displayWidth = Math.round(displaySourceWidth * scale * pixelRatio);
+      const displayHeight = Math.round(displaySourceHeight * scale * pixelRatio);
+      qualityValueEl.textContent = `${displayWidth} × ${displayHeight} px`;
+      resolutionValueEl.textContent =
+        `受信映像: ${width} × ${height} px / 表示枠: ${Math.round(bounds.width)} × ${Math.round(bounds.height)} CSS px`;
+    }
+
+    function observeRemoteVideoFrames() {
+      const token = ++videoFrameObserverToken;
+      if (typeof remoteVideo.requestVideoFrameCallback !== 'function') return;
+      const onFrame = () => {
+        if (token !== videoFrameObserverToken) return;
+        markFrameReceived();
+        recordViewerFrame();
+        screenshotBtn.disabled = false;
+        remoteVideo.requestVideoFrameCallback(onFrame);
+      };
+      remoteVideo.requestVideoFrameCallback(onFrame);
+    }
+
+    function markFrameReceived() {
+      const firstFrame = !hasReceivedFrame;
+      hasReceivedFrame = true;
+      clearTimeout(connectionTimeout);
+      syncInputOrientation();
+      updateQualityDisplay();
+      if (firstFrame) renderJoystick();
+    }
+
+    setInterval(() => {
+      renderPipelineStatus();
+      renderAudioStatus();
+      renderConnectionStages();
+    }, 500);
+
+    function queueAudioBuffer(buffer) {
+      if (!audioEnabled.checked || !audioContext || audioContext.state !== 'running') return false;
+      if (audioNextTime > audioContext.currentTime + 0.12) return false;
+      const source = audioContext.createBufferSource();
+      source.buffer = buffer;
+      source.connect(audioContext.destination);
+      audioNextTime = Math.max(audioContext.currentTime + 0.02, audioNextTime);
+      source.start(audioNextTime);
+      audioNextTime += buffer.duration;
+      audioQueuedInWindow++;
+      return true;
+    }
+
+    function playAudio(bytes) {
+      if (!audioEnabled.checked || !audioContext || audioContext.state !== 'running') return false;
+      const count = Math.floor(bytes.length / 2);
+      if (!count) return false;
+      const samples = new DataView(bytes.buffer, bytes.byteOffset, count * 2);
+      const buffer = audioContext.createBuffer(1, count, audioSampleRate);
+      const output = buffer.getChannelData(0);
+      for (let index = 0; index < count; index++) output[index] = samples.getInt16(index * 2, true) / 32768;
+      return queueAudioBuffer(buffer);
+    }
+
+    function closeAudioDecoder() {
+      if (audioDecoder && audioDecoder.state !== 'closed') audioDecoder.close();
+      audioDecoder = null;
+    }
+
+    function failOpus(error) {
+      if (opusFailed) return;
+      opusFailed = true;
+      closeAudioDecoder();
+      setStatus(`Opusを再生できないためPCMに切り替えます: ${error}`, 'warn');
+      if (!sendControl({ type: 'audioCapabilities', opus: false })) {
+        setStatus('PCMへの切り替えを送信できません。再接続してください。', 'ng');
+      }
+    }
+
+    function setAudioWireFormat(message) {
+      if (message.codec !== 'pcm' && message.codec !== 'opus') throw new Error('不明な音声形式');
+      if (!Number.isInteger(message.sampleRate) || message.sampleRate < 16000 || message.sampleRate > 48000) {
+        throw new Error('不正な音声サンプルレート');
+      }
+      audioHasFormatMessages = true;
+      if (audioWireCodec !== message.codec) {
+        closeAudioDecoder();
+        audioNextTime = 0;
+      }
+      audioWireCodec = message.codec;
+      audioSampleRate = message.sampleRate;
+      if (audioWireCodec === 'opus' && !audioDecoder && !opusFailed) {
+        try {
+          audioTimestamp = 0;
+          audioDecoder = new AudioDecoder({
+            output: data => {
+              try {
+                if (!audioEnabled.checked || !audioContext || audioContext.state !== 'running') return;
+                const buffer = audioContext.createBuffer(1, data.numberOfFrames, data.sampleRate);
+                data.copyTo(buffer.getChannelData(0), { planeIndex: 0, format: 'f32-planar' });
+                queueAudioBuffer(buffer);
+              } catch (error) {
+                failOpus(error);
+              } finally {
+                data.close();
+              }
+            },
+            error: failOpus,
+          });
+          audioDecoder.configure({ codec: 'opus', sampleRate: 48000, numberOfChannels: 1 });
+        } catch (error) {
+          failOpus(error);
+        }
+      }
+    }
+
+    function recordAudioPacket(bytes) {
+      if (!bytes.length) return;
+      audioPacketsReceived++;
+      audioPacketsInWindow++;
+      audioLastPacketAt = performance.now();
+      if (audioWireCodec === 'opus') {
+        if (!audioDecoder || audioDecoder.state !== 'configured' || !audioEnabled.checked) return;
+        if (audioDecoder.decodeQueueSize > 6) return;
+        try {
+          audioDecoder.decode(new EncodedAudioChunk({ type: 'key', timestamp: audioTimestamp, data: bytes }));
+          audioTimestamp += 20000;
+        } catch (error) {
+          failOpus(error);
+        }
+      } else {
+        playAudio(bytes);
+      }
+    }
+
+    let lastAudioNoticeState = null;
+    function renderAudioStatus() {
+      const now = performance.now();
+      const elapsed = (now - audioPacketWindowStartedAt) / 1000;
+      if (elapsed >= 1) {
+        audioPacketsPerSecond = Math.round(audioPacketsInWindow / elapsed);
+        audioQueuedPerSecond = Math.round(audioQueuedInWindow / elapsed);
+        audioPacketsInWindow = 0;
+        audioQueuedInWindow = 0;
+        audioPacketWindowStartedAt = now;
+      }
+      const receiving = audioLastPacketAt && now - audioLastPacketAt <= 1500;
+      if (audioPending) {
+        audioStatusEl.textContent = '音声共有を開始しています';
+      } else if (!audioStreaming) {
+        audioStatusEl.textContent = '音声共有停止中';
+      } else if (!audioLastPacketAt) {
+        audioStatusEl.textContent = '端末音声共有中・音声データ待ち';
+      } else if (now - audioLastPacketAt > 1500) {
+        audioStatusEl.textContent = `音声データ受信停止 (${audioPacketsReceived} packets)`;
+        audioStatusEl.dataset.state = 'error';
+      } else if (!audioEnabled.checked) {
+        audioStatusEl.textContent = `音声受信中・ブラウザー再生オフ (${audioPacketsPerSecond} packets/s)`;
+      } else if (audioContext?.state !== 'running') {
+        audioStatusEl.textContent = `音声受信中・ブラウザー再生待ち (${audioPacketsPerSecond} packets/s)`;
+      } else if (audioQueuedPerSecond === 0) {
+        audioStatusEl.textContent = `${audioWireCodec.toUpperCase()}受信中・再生キュー投入なし (${audioPacketsPerSecond} packets/s)`;
+      } else {
+        audioStatusEl.textContent = `${audioWireCodec.toUpperCase()}再生キュー投入中 (${audioQueuedPerSecond} packets/s)`;
+      }
+      audioStatusEl.dataset.state = receiving
+        ? 'ok'
+        : audioLastPacketAt && audioStreaming ? 'error' : 'waiting';
+      const noticeState = audioPending ? 'pending' : !audioStreaming ? 'stopped' :
+        !audioLastPacketAt ? 'waiting' : !receiving ? 'interrupted' :
+        !audioEnabled.checked ? 'muted' : audioContext?.state !== 'running' ? 'playback-waiting' : 'playing';
+      if (lastAudioNoticeState !== null && noticeState !== lastAudioNoticeState) {
+        showNotification(audioStatusEl, audioStatusEl.textContent);
+      }
+      lastAudioNoticeState = noticeState;
+    }
+
+    function resetDecoder() {
+      clearTimeout(videoTimeout);
+      videoTimeout = null;
+      if (decoder && decoder.state !== 'closed') decoder.close();
+      decoder = null;
+    }
+
+    function resetFramePresentation() {
+      frameSequence++;
+      frameCrop = null;
+      hasReceivedFrame = false;
+      if (latestBitmap) latestBitmap.close();
+      latestBitmap = null;
+      if (lastBitmap) lastBitmap.close();
+      lastBitmap = null;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      screenshotBtn.disabled = true;
+      updateQualityDisplay();
+      renderJoystick();
+    }
+
+    function isVideoTransportOpen(transport) {
+      if (transport.kind === 'p2p') {
+        return controlChannel === transport.controlChannel &&
+          videoChannel === transport.channel && transport.channel.readyState === 'open';
+      }
+      return socket === transport && transport.readyState === WebSocket.OPEN;
+    }
+
+    function sendVideoControl(transport, message) {
+      if (!isVideoTransportOpen(transport)) return;
+      const payload = JSON.stringify(message);
+      if (transport.kind === 'p2p') transport.controlChannel.send(payload);
+      else transport.send(payload);
+    }
+
+    function fallbackToJpeg(transport) {
+      if (!isVideoTransportOpen(transport) || streamFormat !== 'h264') return;
+      resetDecoder();
+      streamFormat = 'jpeg';
+      sendVideoControl(transport, { type: 'video', enabled: false });
+      setStatus('画面を受信しています。', 'warn');
+    }
+
+    function codecFromAnnexB(data) {
+      for (let index = 0; index + 7 < data.length; index++) {
+        if (data[index] !== 0 || data[index + 1] !== 0) continue;
+        const start = data[index + 2] === 1 ? index + 3 :
+          data[index + 2] === 0 && data[index + 3] === 1 ? index + 4 : -1;
+        if (start >= 0 && (data[start] & 31) === 7 && start + 3 < data.length) {
+          return 'avc1.' + Array.from(data.subarray(start + 1, start + 4),
+            value => value.toString(16).padStart(2, '0')).join('');
+        }
+      }
+      return null;
+    }
+
+    function receiveVideo(data, transport) {
+      if (data.length < 2) return;
+      const keyframe = data[0] === 1;
+      const bytes = data.subarray(1);
+      if (decoder && decoder.decodeQueueSize > 4) {
+        resetDecoder();
+        if (latestBitmap) latestBitmap.close();
+        latestBitmap = null;
+      }
+      if (!decoder) {
+        if (!keyframe) return;
+        const codec = codecFromAnnexB(bytes);
+        if (!codec) return;
+        try {
+          const currentDecoder = new VideoDecoder({
+            output: frame => {
+              if (decoder !== currentDecoder || !isVideoTransportOpen(transport) || streamFormat !== 'h264') {
+                frame.close();
+                return;
+              }
+              if (transport.kind === 'p2p' && performance.now() * 1000 - frame.timestamp > 350000) {
+                frame.close();
+                resetDecoder();
+                if (latestBitmap) latestBitmap.close();
+                latestBitmap = null;
+                return;
+              }
+              markFrameReceived();
+              recordViewerFrame();
+              if (transport.kind !== 'p2p') {
+                sendVideoControl(transport, { type: 'videoAck', id: frame.timestamp });
+              }
+              clearTimeout(videoTimeout);
+              if (latestBitmap) latestBitmap.close();
+              latestBitmap = frame;
+              requestDraw();
+            },
+            error: () => {
+              if (decoder === currentDecoder) fallbackToJpeg(transport);
+            },
+          });
+          decoder = currentDecoder;
+          decoder.configure({ codec, optimizeForLatency: true });
+        } catch (_) {
+          fallbackToJpeg(transport);
+          return;
+        }
+      }
+      try {
+        decoder.decode(new EncodedVideoChunk({
+          type: keyframe ? 'key' : 'delta',
+          timestamp: transport.kind === 'p2p'
+            ? Math.round(performance.now() * 1000)
+            : videoTimestamp,
+          data: bytes,
+        }));
+      } catch (_) {
+        fallbackToJpeg(transport);
+      }
+    }
+
+    const notificationTimers = new WeakMap();
+    function showNotification(element, message) {
+      clearTimeout(notificationTimers.get(element));
+      element.textContent = message;
+      element.hidden = false;
+      notificationTimers.set(element, setTimeout(() => { element.hidden = true; }, 4000));
+    }
+
+    function setStatus(message, kind = 'warn') {
+      let friendlyMessage = message;
+      if (message === '未接続') {
+        friendlyMessage = '接続が不安定です。「再接続」を押してください。';
+      } else if (message.includes('TURN') || message.includes('ICE')) {
+        friendlyMessage = '端末に接続できませんでした。両方の端末のネットワークを確認してください。';
+      } else if (message.includes('URL') && (message.includes('不正') || message.includes('形式'))) {
+        friendlyMessage = '接続先を確認してください。';
+      } else if (message.includes('コード') || message.includes('ルーム')) {
+        friendlyMessage = '接続コードを確認してください。';
+      } else if (message.includes('音声')) {
+        friendlyMessage = message;
+      } else if (kind === 'ng') {
+        friendlyMessage = '接続できませんでした。接続先とコードを確認してください。';
+      } else if (message.includes('映像を待っています')) {
+        friendlyMessage = 'Androidに接続しました。画面を待っています。';
+      } else if (message.includes('接続済み') || message.includes('接続しました')) {
+        friendlyMessage = 'Androidに接続しました。画面を操作できます。';
+      }
+      statusEl.className = `status ${kind || ''}`;
+      showNotification(statusEl, friendlyMessage);
+    }
+
+    function signalIdentity() {
+      return {
+        room: pairingCodeEl.value.trim(),
+        role: 'viewer',
+        clientId: signalClientId,
+      };
+    }
+
+    function signalUrl(params) {
+      const url = new URL(SIGNALING_ENDPOINT);
+      for (const [key, value] of Object.entries(params)) {
+        url.searchParams.set(key, String(value));
+      }
+      return url.toString();
+    }
+
+    function postSignal(action, values = {}) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      return fetch(SIGNALING_ENDPOINT, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({ action, ...signalIdentity(), ...values }),
+        signal: controller.signal,
+      }).finally(() => clearTimeout(timeout));
+    }
+
+    function sendSignal(message) {
+      const clientId = signalClientId;
+      signalSendQueue = signalSendQueue.then(() => {
+        if (clientId && clientId === signalClientId && !viewerClosing) {
+          return postSignal('send', { message });
+        }
+      }).catch(error => {
+        if (!viewerClosing) setStatus('接続情報を送れませんでした。時間をおいてもう一度お試しください。', 'ng');
+      });
+      return signalSendQueue;
+    }
+
+    function pollSignals() {
+      if (signalPollInFlight || viewerClosing || !signalClientId) return;
+      signalPollInFlight = true;
+      const clientId = signalClientId;
+      const callbackName = `gasPoll_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+      const script = document.createElement('script');
+      let timeout;
+      const finish = () => {
+        clearTimeout(timeout);
+        delete window[callbackName];
+        script.remove();
+        if (clientId === signalClientId) {
+          signalPollInFlight = false;
+          if (!viewerClosing) signalPollTimer = setTimeout(pollSignals, 800);
+        }
+      };
+      window[callbackName] = response => {
+        try {
+          if (clientId !== signalClientId || viewerClosing) return;
+          if (!response || response.ok !== true) {
+            signalingStatus = 'error';
+            if (response?.error === 'not_registered') scheduleReconnect();
+            throw new Error(response?.error || '不正な応答');
+          }
+          lastSignalPollAt = Date.now();
+          signalingStatus = 'ready';
+          signalPeerOnline = response.peerOnline === true;
+          for (const entry of response.messages || []) {
+            if (entry?.message) void handleSignal(entry.message);
+          }
+          if (response.peerOnline && !peerConnection?.remoteDescription) {
+            setStatus('接続しています', 'warn');
+          }
+        } catch (error) {
+          setStatus('接続準備に失敗しました。接続コードとネットワークを確認してください。', 'ng');
+        } finally {
+          finish();
+        }
+      };
+      script.onerror = () => {
+        if (clientId === signalClientId && !viewerClosing) {
+          signalingStatus = 'error';
+          setStatus('Androidへの接続準備ができませんでした。時間をおいてもう一度お試しください。', 'ng');
+        }
+        finish();
+      };
+      timeout = setTimeout(() => {
+        if (clientId === signalClientId && !viewerClosing) {
+          signalingStatus = 'error';
+          setStatus('Androidから応答がありません。共有が開始されているか確認してください。', 'ng');
+        }
+        finish();
+      }, 15000);
+      try {
+        script.src = signalUrl({ action: 'poll', ...signalIdentity(), callback: callbackName });
+        document.head.appendChild(script);
+      } catch (error) {
+        setStatus('接続準備に失敗しました。時間をおいてもう一度お試しください。', 'ng');
+        finish();
+      }
+    }
+
+    async function handleSignal(message) {
+      const peer = peerConnection;
+      if (!peer || viewerClosing) return;
+      try {
+        if (message.type === 'offer') {
+          await peer.setRemoteDescription({ type: 'offer', sdp: message.sdp });
+          await flushIceCandidates();
+          const answer = await peer.createAnswer();
+          await peer.setLocalDescription(answer);
+          const localDescription = peer.localDescription || answer;
+          await sendSignal({
+            type: 'answer',
+            sdp: localDescription.sdp,
+            descriptionType: localDescription.type,
+          });
+          setStatus('接続しています', 'warn');
+        } else if (message.type === 'candidate') {
+          const candidate = {
+            candidate: message.candidate,
+            sdpMid: message.sdpMid,
+            sdpMLineIndex: message.sdpMLineIndex,
+          };
+          if (peer.remoteDescription) await peer.addIceCandidate(candidate);
+          else pendingIceCandidates.push(candidate);
+        } else if (message.type === 'hangup') {
+          setStatus('Androidとの接続が切れました', 'warn');
+          scheduleReconnect();
+        }
+      } catch (error) {
+        setStatus('Androidとの接続準備に失敗しました。', 'ng');
+      }
+    }
+
+    async function flushIceCandidates() {
+      const peer = peerConnection;
+      if (!peer?.remoteDescription) return;
+      for (const candidate of pendingIceCandidates) await peer.addIceCandidate(candidate);
+      pendingIceCandidates = [];
+    }
+
+    function sendControl(message) {
+      if (!controlChannel || controlChannel.readyState !== 'open') return false;
+      const crop = frameCrop || { width: frameW, height: frameH };
+      controlChannel.send(JSON.stringify({ ...message, frameWidth: crop.width, frameHeight: crop.height }));
+      return true;
+    }
+
+    function isMacroConnected() {
+      return !!controlChannel && controlChannel.readyState === 'open' && !viewerClosing;
+    }
+
+    function refreshMacroControls() {
+      const connected = isMacroConnected();
+      const enabled = connected && macroEnabled.checked;
+      macroEnabled.disabled = !connected;
+      macroRecordBtn.disabled = !enabled || macroRecording || macroPlaying;
+      macroPlayBtn.disabled = !enabled || macroRecording || macroPlaying || !macroActions.length;
+      macroStopBtn.disabled = !macroRecording && !macroPlaying;
+      macroRepeat.disabled = !enabled || macroRecording;
+      macroStatus.textContent = !connected
+        ? '接続中のみ使用できます。'
+        : !macroEnabled.checked
+          ? 'マクロはオフです。'
+          : macroRecording
+            ? `操作を記録中です（${macroActions.length}件）。`
+            : macroPlaying
+              ? 'マクロを再生中です。'
+              : macroStatusText || `記録済み: ${macroActions.length}件`;
+    }
+
+    function releaseMacroPointers() {
+      for (const pointer of macroReplayPointers.values()) {
+        sendControl({ type: 'pointer', phase: 'cancel', ...pointer });
+      }
+      macroReplayPointers.clear();
+    }
+
+    function stopMacroRecording(message = '') {
+      if (!macroRecording) return;
+      clearTimeout(macroRecordTimer);
+      macroRecordTimer = null;
+      macroRecording = false;
+      macroLastMoveAt.clear();
+      macroStatusText = message || `記録を停止しました（${macroActions.length}件）。`;
+      refreshMacroControls();
+    }
+
+    function stopMacroPlayback(message = '') {
+      if (!macroPlaying && !macroReplayPointers.size) return;
+      macroPlaybackGeneration++;
+      clearTimeout(macroPlaybackTimer);
+      macroPlaybackTimer = null;
+      const resolve = macroPlaybackResolve;
+      if (resolve) resolve(false);
+      releaseMacroPointers();
+      macroPlaying = false;
+      if (message) macroStatusText = message;
+      refreshMacroControls();
+    }
+
+    function updateMacroConnection(connected) {
+      if (!connected) {
+        stopMacroRecording('接続が切れたため記録を停止しました。');
+        stopMacroPlayback('接続が切れたため再生を停止しました。');
+        macroEnabled.checked = false;
+        macroActions = [];
+        macroLastMoveAt.clear();
+        macroStatusText = '';
+      }
+      refreshMacroControls();
+    }
+
+    function startMacroRecording() {
+      if (!macroEnabled.checked || !isMacroConnected() || macroPlaying) return;
+      macroActions = [];
+      macroRecording = true;
+      macroRecordStartedAt = performance.now();
+      macroLastActionAt = macroRecordStartedAt;
+      macroLastMoveAt.clear();
+      macroStatusText = '';
+      macroRecordTimer = setTimeout(() => {
+        stopMacroRecording('記録時間の上限に達しました。');
+      }, MAX_MACRO_DURATION_MS);
+      refreshMacroControls();
+    }
+
+    function recordMacroAction(message) {
+      if (!macroRecording || !isMacroConnected()) return;
+      if (message.type !== 'pointer' && message.type !== 'gesture') return;
+      const now = performance.now();
+      if (now - macroRecordStartedAt >= MAX_MACRO_DURATION_MS) {
+        stopMacroRecording('記録時間の上限に達しました。');
+        return;
+      }
+      if (message.type === 'pointer' && message.phase === 'move') {
+        const last = macroLastMoveAt.get(message.pointerId) || 0;
+        if (now - last < MACRO_MOVE_INTERVAL_MS) return;
+        macroLastMoveAt.set(message.pointerId, now);
+      }
+      if (macroActions.length >= MAX_MACRO_ACTIONS) {
+        stopMacroRecording('操作数の上限に達しました。');
+        return;
+      }
+      macroActions.push({
+        delay: Math.max(0, now - macroLastActionAt),
+        message: { ...message },
+      });
+      macroLastActionAt = now;
+      if (message.type === 'pointer' && ['up', 'cancel'].includes(message.phase)) {
+        macroLastMoveAt.delete(message.pointerId);
+      }
+      if (macroActions.length % 10 === 0) refreshMacroControls();
+    }
+
+    function sendCanvasControl(message) {
+      const sent = sendControl(message);
+      if (sent) recordMacroAction(message);
+      return sent;
+    }
+
+    function waitMacroDelay(delay, generation) {
+      if (generation !== macroPlaybackGeneration) return Promise.resolve(false);
+      return new Promise(resolve => {
+        const finish = result => {
+          if (macroPlaybackResolve !== finish) return;
+          macroPlaybackResolve = null;
+          macroPlaybackTimer = null;
+          resolve(result);
+        };
+        macroPlaybackResolve = finish;
+        macroPlaybackTimer = setTimeout(() => finish(true), Math.max(0, delay));
+      });
+    }
+
+    async function playMacro() {
+      if (!macroEnabled.checked || !isMacroConnected() || !macroActions.length ||
+          macroRecording || macroPlaying) return;
+      const generation = ++macroPlaybackGeneration;
+      macroPlaying = true;
+      macroReplayPointers.clear();
+      macroStatusText = '';
+      refreshMacroControls();
+      try {
+        do {
+          for (const action of macroActions) {
+            if (generation !== macroPlaybackGeneration) return;
+            if (!await waitMacroDelay(action.delay, generation)) return;
+            if (!isMacroConnected()) {
+              updateMacroConnection(false);
+              return;
+            }
+            const message = { ...action.message };
+            if (message.type === 'pointer') {
+              if (message.phase === 'down') {
+                const pointer = { pointerId: nextKeyPointerId--, x: message.x, y: message.y };
+                macroReplayPointers.set(message.pointerId, pointer);
+                message.pointerId = pointer.pointerId;
+              } else {
+                const pointer = macroReplayPointers.get(message.pointerId);
+                if (!pointer) continue;
+                pointer.x = message.x;
+                pointer.y = message.y;
+                message.pointerId = pointer.pointerId;
+              }
+            }
+            if (!sendControl(message)) {
+              updateMacroConnection(false);
+              return;
+            }
+            if (message.type === 'pointer' && ['up', 'cancel'].includes(action.message.phase)) {
+              macroReplayPointers.delete(action.message.pointerId);
+            }
+          }
+          releaseMacroPointers();
+        } while (macroRepeat.checked && generation === macroPlaybackGeneration && isMacroConnected());
+      } finally {
+        if (generation === macroPlaybackGeneration) {
+          releaseMacroPointers();
+          macroPlaying = false;
+          macroStatusText = 'マクロの再生が終了しました。';
+          refreshMacroControls();
+        }
+      }
+    }
+
+    function currentOrientation() {
+      return frameW > frameH ? 'landscape' : 'portrait';
+    }
+
+    function renderKeyMappings() {
+      const mappings = keyMappings[currentOrientation()];
+      document.getElementById('inputOrientation').textContent =
+        currentOrientation() === 'landscape' ? '横画面' : '縦画面';
+      keyMappingList.replaceChildren();
+      for (const [code, point] of mappings) {
+        const row = document.createElement('div');
+        row.className = 'keyboard-mapping-row';
+        const label = document.createElement('span');
+        label.textContent = `${code}: ${Math.round(point.x * 100)}%, ${Math.round(point.y * 100)}% `;
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = '削除';
+        remove.setAttribute('aria-label', `${code} の割り当てを削除`);
+        remove.addEventListener('click', () => {
+          releaseKey(code);
+          mappings.delete(code);
+          const saved = saveKeyMappings();
+          renderKeyMappings();
+          if (saved) keyMappingStatus.textContent = `${code} の割り当てを削除しました。`;
+        });
+        row.append(label, remove);
+        keyMappingList.append(row);
+      }
+    }
+
+    function saveKeyMappings() {
+      try {
+        localStorage.setItem('mirror-key-mappings-v2', JSON.stringify({
+          portrait: [...keyMappings.portrait], landscape: [...keyMappings.landscape],
+        }));
+        return true;
+      } catch (error) {
+        keyMappingStatus.textContent = `割り当てを保存できません: ${error.message}`;
+        return false;
+      }
+    }
+
+    try {
+      const stored = localStorage.getItem('mirror-key-mappings-v2');
+      const legacy = stored === null;
+      const saved = JSON.parse(stored ?? localStorage.getItem('mirror-key-mappings-v1') ?? '[]');
+      const groups = legacy ? [saved] : [saved?.portrait, saved?.landscape];
+      for (let group = 0; group < groups.length; group++) {
+        if (!Array.isArray(groups[group])) continue;
+        for (const entry of groups[group].slice(0, 8)) {
+          if (Array.isArray(entry) && typeof entry[0] === 'string' &&
+              Number.isFinite(entry[1]?.x) && entry[1].x >= 0 && entry[1].x <= 1 &&
+              Number.isFinite(entry[1]?.y) && entry[1].y >= 0 && entry[1].y <= 1 &&
+              typeof entry[1]?.landscape === 'boolean') {
+            const orientation = entry[1].landscape ? 'landscape' : 'portrait';
+            if (legacy || orientation === (group === 0 ? 'portrait' : 'landscape')) {
+              keyMappings[orientation].set(entry[0], entry[1]);
+            }
+          }
+        }
+      }
+    } catch (error) { keyMappingStatus.textContent = `割り当てを読み込めません: ${error.message}`; }
+    renderKeyMappings();
+
+    function saveJoystick() {
+      try {
+        localStorage.setItem('mirror-joysticks-v2', JSON.stringify(joysticks));
+        return true;
+      } catch (error) {
+        joystickStatus.textContent = `設定を保存できません: ${error.message}`;
+        return false;
+      }
+    }
+
+    try {
+      const stored = localStorage.getItem('mirror-joysticks-v2');
+      const legacy = stored === null;
+      const saved = JSON.parse(stored ?? localStorage.getItem('mirror-joystick-v1') ?? 'null');
+      const groups = legacy ? [[saved]] : [saved?.portrait, saved?.landscape];
+      for (let group = 0; group < groups.length; group++) {
+        if (!Array.isArray(groups[group])) continue;
+        for (const item of groups[group].slice(0, 8)) {
+          if (!item || !Number.isFinite(item.center?.x) || item.center.x < 0 || item.center.x > 1 ||
+              !Number.isFinite(item.center?.y) || item.center.y < 0 || item.center.y > 1 ||
+              typeof item.center.landscape !== 'boolean' ||
+              !Number.isFinite(item.radiusX) || item.radiusX <= 0 || item.radiusX > 1 ||
+              !Number.isFinite(item.radiusY) || item.radiusY <= 0 || item.radiusY > 1 ||
+              !item.keys || typeof item.keys !== 'object') continue;
+          const orientation = item.center.landscape ? 'landscape' : 'portrait';
+          if (!legacy && orientation !== (group === 0 ? 'portrait' : 'landscape')) continue;
+          const keys = {};
+          for (const direction of ['up', 'down', 'left', 'right']) {
+            if (typeof item.keys[direction] === 'string') keys[direction] = item.keys[direction];
+          }
+          joysticks[orientation].push({
+            id: typeof item.id === 'string' && item.id ? item.id : crypto.randomUUID(),
+            center: item.center, radiusX: item.radiusX, radiusY: item.radiusY, keys,
+          });
+        }
+      }
+    } catch (error) { joystickStatus.textContent = `設定を読み込めません: ${error.message}`; }
+
+    function renderJoystick() {
+      const editing = joystickSetup === 'edit-game';
+      const connected = controlChannel?.readyState === 'open';
+      const labels = { up: '上', down: '下', left: '左', right: '右' };
+      document.getElementById('joystickOrientation').textContent =
+        currentOrientation() === 'landscape' ? '横画面' : '縦画面';
+      joystickEnabled.disabled = !connected || editing;
+      joystickEditGame.disabled = !connected || !hasReceivedFrame || !!joystickSetup ||
+        joysticks[currentOrientation()].length >= 8;
+      joystickEditDone.hidden = !editing;
+      joystickEditCancel.hidden = !editing;
+      joystickList.replaceChildren();
+      joysticks[currentOrientation()].forEach((stick, index) => {
+        const row = document.createElement('div');
+        row.className = 'joystick-item';
+        const title = document.createElement('strong');
+        title.textContent = `ジョイスティック ${index + 1}`;
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.textContent = '配置を変更';
+        edit.disabled = !connected || !hasReceivedFrame || !!joystickSetup;
+        edit.addEventListener('click', () => beginJoystickEdit(stick, false));
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = '削除';
+        remove.setAttribute('aria-label', `ジョイスティック ${index + 1} を削除`);
+        remove.disabled = !!joystickSetup;
+        remove.addEventListener('click', () => {
+          releaseJoystick(stick.id);
+          const list = joysticks[currentOrientation()];
+          const at = list.indexOf(stick);
+          if (at < 0) return;
+          list.splice(at, 1);
+          const saved = saveJoystick();
+          renderJoystick();
+          if (saved) joystickStatus.textContent = '削除しました。';
+        });
+        const directions = document.createElement('div');
+        directions.className = 'joystick-directions';
+        for (const direction of ['up', 'down', 'left', 'right']) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = `${labels[direction]}: ${stick.keys[direction] || '未登録'}`;
+          button.disabled = !connected || !!joystickSetup;
+          button.addEventListener('click', () => {
+            releaseKeys();
+            cancelKeyMapping('');
+            joystick = stick;
+            joystickSetup = direction;
+            renderJoystick();
+            joystickStatus.textContent = `${labels[direction]}に使うキーを押してください（Escでキャンセル）。`;
+          });
+          directions.append(button);
+        }
+        row.append(title, edit, remove, directions);
+        joystickList.append(row);
+      });
+      renderJoystickPreview();
+    }
+
+    function renderJoystickPreview() {
+      const crop = frameCrop || { width: frameW, height: frameH };
+      joystickPreview.classList.toggle('editing', joystickSetup === 'edit-game');
+      joystickPreview.hidden = !(keyboardPanel.open && joystickSetup === 'edit-game' && joystick?.center &&
+        controlChannel?.readyState === 'open' &&
+        (frameW > frameH) === joystick.center.landscape);
+      if (joystickPreview.hidden || !crop.width || !crop.height) return;
+      const rect = canvas.getBoundingClientRect();
+      const viewerRect = viewerEl.getBoundingClientRect();
+      const layoutWidth = canvas.offsetWidth || rect.width;
+      const layoutHeight = canvas.offsetHeight || rect.height;
+      const scale = Math.min(layoutWidth / crop.width, layoutHeight / crop.height);
+      const localX = (layoutWidth - crop.width * scale) / 2 + joystick.center.x * crop.width * scale;
+      const localY = (layoutHeight - crop.height * scale) / 2 + joystick.center.y * crop.height * scale;
+      const rotated = viewerEl.classList.contains('rotated');
+      const x = rotated ? rect.left + rect.width / 2 - (localY - layoutHeight / 2) : rect.left + localX;
+      const y = rotated ? rect.top + rect.height / 2 + (localX - layoutWidth / 2) : rect.top + localY;
+      const diameter = Math.max(4, joystick.radiusX * crop.width * scale * 2);
+      joystickPreview.style.left = `${x - viewerRect.left - viewerEl.clientLeft}px`;
+      joystickPreview.style.top = `${y - viewerRect.top - viewerEl.clientTop}px`;
+      joystickPreview.style.width = `${diameter}px`;
+      joystickPreview.style.height = `${diameter}px`;
+    }
+
+    function cancelJoystickSetup() {
+      if (joystickSetup === 'edit-game' && joystick) {
+        const list = joysticks[joystick.center.landscape ? 'landscape' : 'portrait'];
+        const index = list.indexOf(joystick);
+        if (index >= 0 && joystickEditIsNew) list.splice(index, 1);
+        else if (index >= 0 && joystickEditSnapshot) Object.assign(joystick, joystickEditSnapshot);
+      }
+      joystickEditSnapshot = null;
+      joystickEditIsNew = false;
+      const drag = joystickEditPointer;
+      joystickEditPointer = null;
+      if (drag && drag.element.hasPointerCapture(drag.id)) drag.element.releasePointerCapture(drag.id);
+      joystickSetup = null;
+      joystick = null;
+      renderJoystick();
+    }
+
+    function releaseJoystick(id) {
+      const held = joystickHeld.get(id);
+      if (!held) return;
+      if (held.pointer) sendControl({ type: 'pointer', phase: 'up', ...held.pointer });
+      joystickHeld.delete(id);
+    }
+
+    function moveJoystick(stick, held) {
+      if ((frameW > frameH) !== stick.center.landscape) {
+        releaseJoystick(stick.id);
+        return;
+      }
+      let x = Number(held.keys.has('right')) - Number(held.keys.has('left'));
+      let y = Number(held.keys.has('down')) - Number(held.keys.has('up'));
+      if (!held.keys.size) { releaseJoystick(stick.id); return; }
+      const length = Math.hypot(x, y);
+      if (length > 1) { x /= length; y /= length; }
+      if (viewerEl.classList.contains('rotated')) [x, y] = [y, -x];
+      if (!held.pointer) {
+        const start = { pointerId: nextKeyPointerId--, x: stick.center.x, y: stick.center.y };
+        if (!sendControl({ type: 'pointer', phase: 'down', ...start })) {
+          joystickStatus.textContent = '接続してから操作してください。';
+          joystickHeld.delete(stick.id);
+          return;
+        }
+        held.pointer = start;
+      }
+      held.pointer = {
+        ...held.pointer,
+        x: Math.max(0, Math.min(1, stick.center.x + x * stick.radiusX)),
+        y: Math.max(0, Math.min(1, stick.center.y + y * stick.radiusY)),
+      };
+      sendControl({ type: 'pointer', phase: 'move', ...held.pointer });
+    }
+
+    function beginJoystickEdit(stick, isNew) {
+      if (!viewerEl.clientWidth || !viewerEl.clientHeight) {
+        joystickStatus.textContent = '映像が表示されてから配置してください。';
+        return;
+      }
+      releaseKeys();
+      for (const [pointerId, point] of activePointers) {
+        sendControl({ type: 'pointer', phase: 'cancel', pointerId, ...point });
+        if (canvas.hasPointerCapture(pointerId)) canvas.releasePointerCapture(pointerId);
+      }
+      activePointers.clear();
+      cancelKeyMapping('キーの登録をキャンセルしました。');
+      cancelJoystickSetup();
+      if (isNew) joysticks[currentOrientation()].push(stick);
+      joystick = stick;
+      joystickEditSnapshot = { ...stick, center: { ...stick.center }, keys: { ...stick.keys } };
+      joystickEditIsNew = isNew;
+      joystickSetup = 'edit-game';
+      renderJoystick();
+      joystickStatus.textContent = '円を移動、端をドラッグして大きさを調整。';
+    }
+    joystickEditGame.addEventListener('click', () => {
+      const crop = frameCrop || { width: frameW, height: frameH };
+      const radius = Math.min(crop.width, crop.height) * 0.15;
+      const stick = { id: crypto.randomUUID(), center: { x: 0.5, y: 0.5, landscape: frameW > frameH },
+        radiusX: radius / crop.width, radiusY: radius / crop.height, keys: {} };
+      beginJoystickEdit(stick, true);
+    });
+    joystickEditDone.addEventListener('click', () => {
+      joystickEditSnapshot = null;
+      joystickEditIsNew = false;
+      cancelJoystickSetup();
+      if (saveJoystick()) joystickStatus.textContent = '配置を保存しました。';
+    });
+    joystickEditCancel.addEventListener('click', () => {
+      cancelJoystickSetup();
+      joystickStatus.textContent = '配置をキャンセルしました。';
+    });
+    joystickEnabled.addEventListener('change', () => {
+      releaseKeys();
+      if (joystickEnabled.checked && !joysticks[currentOrientation()].some(stick =>
+          ['up', 'down', 'left', 'right'].every(key => stick.keys[key]))) {
+        joystickEnabled.checked = false;
+        joystickStatus.textContent = 'ジョイスティックと上下左右のキーを登録してください。';
+      }
+      renderJoystick();
+      if (joystickEnabled.checked) canvas.focus();
+    });
+    keyboardPanel.addEventListener('toggle', renderJoystickPreview);
+
+    function beginJoystickDrag(event, element, mode) {
+      if (joystickSetup !== mode || joystickEditPointer !== null || event.button !== 0) return false;
+      const handle = event.target.classList.contains('joystick-handle');
+      const point = pointOnFrame(event.clientX, event.clientY, true);
+      joystickEditPointer = {
+        id: event.pointerId, element, mode, handle,
+        offsetX: point.x - joystick.center.x,
+        offsetY: point.y - joystick.center.y,
+      };
+      element.setPointerCapture(event.pointerId);
+      event.preventDefault();
+      event.stopPropagation();
+      return true;
+    }
+
+    function moveJoystickDrag(event) {
+      const drag = joystickEditPointer;
+      if (!drag || drag.id !== event.pointerId || joystickSetup !== drag.mode) return;
+      if ((frameW > frameH) !== joystick.center.landscape) {
+        cancelJoystickSetup();
+        joystickStatus.textContent = '画面の向きが変わりました。もう一度配置してください。';
+        return;
+      }
+      const point = pointOnFrame(event.clientX, event.clientY, true);
+      const crop = frameCrop || { width: frameW, height: frameH };
+      if (drag.handle) {
+        const radius = Math.max(4, Math.min(Math.min(crop.width, crop.height),
+          Math.hypot((point.x - joystick.center.x) * crop.width, (point.y - joystick.center.y) * crop.height)));
+        joystick.radiusX = radius / crop.width;
+        joystick.radiusY = radius / crop.height;
+      } else {
+        joystick.center.x = Math.max(0, Math.min(1, point.x - drag.offsetX));
+        joystick.center.y = Math.max(0, Math.min(1, point.y - drag.offsetY));
+      }
+      renderJoystick();
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
+    function endJoystickDrag(event) {
+      const drag = joystickEditPointer;
+      if (!drag || drag.id !== event.pointerId) return;
+      joystickEditPointer = null;
+      if (drag.element.hasPointerCapture(drag.id)) drag.element.releasePointerCapture(drag.id);
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
+    joystickPreview.addEventListener('pointerdown', event => beginJoystickDrag(event, joystickPreview, 'edit-game'));
+    joystickPreview.addEventListener('pointermove', moveJoystickDrag);
+    for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      joystickPreview.addEventListener(name, endJoystickDrag);
+    }
+    renderJoystick();
+
+    function releaseKey(code) {
+      const held = heldKeys.get(code);
+      if (!held) return;
+      heldKeys.delete(code);
+      sendControl({ type: 'pointer', phase: 'up', ...held });
+    }
+    function releaseKeys() {
+      for (const code of [...heldKeys.keys()]) releaseKey(code);
+      for (const id of [...joystickHeld.keys()]) releaseJoystick(id);
+    }
+
+    function cancelKeyMapping(message) {
+      waitingForMappingPoint = false;
+      mappingPoint = null;
+      addKeyMapping.textContent = 'キーを登録';
+      keyMappingStatus.textContent = message;
+    }
+
+    function syncInputOrientation() {
+      const current = currentOrientation();
+      if (current === inputOrientation) return;
+      if (inputOrientation !== null) {
+        releaseKeys();
+        if (joystickSetup) cancelJoystickSetup();
+        if (waitingForMappingPoint || mappingPoint) {
+          cancelKeyMapping('画面の向きが変わりました。もう一度登録してください。');
+        }
+      }
+      inputOrientation = current;
+      renderKeyMappings();
+      renderJoystick();
+    }
+
+    function updateKeyboardConnection(connected) {
+      keyMappingEnabled.disabled = !connected;
+      updateMacroConnection(connected);
+      if (!connected) {
+        textSyncUnsaved ||= textSyncDirty || textSyncPending?.action === 'write' || textSyncConflict;
+        stopTextSync();
+      } else if (textInputEnabled.checked) {
+        if (textSyncUnsaved) textSyncFailed('接続が切れる前の入力が残っています。');
+        else startTextSync();
+      }
+      addKeyMapping.disabled = !connected;
+      joystickEnabled.disabled = !connected;
+      if (!connected) cancelJoystickSetup();
+      renderJoystick();
+      joystickStatus.textContent = '';
+      if (!connected || !textInputEnabled.checked) {
+        textInputStatus.textContent = '';
+      }
+      cancelKeyMapping('');
+    }
+
+    textInputEnabled.addEventListener('change', () => {
+      if (textInputEnabled.checked) {
+        releaseKeys();
+        if (controlChannel?.readyState === 'open') startTextSync();
+      } else {
+        stopTextSync();
+        textSyncUnsaved = false;
+        remoteTextInput.value = '';
+        textInputStatus.textContent = '文字入力はオフです。';
+      }
+    });
+    function stopTextSync() {
+      clearInterval(textSyncPoll);
+      clearTimeout(textSyncTimeout);
+      textSyncPoll = null;
+      textSyncTimeout = null;
+      textSyncPending = null;
+      textSyncState = null;
+      textSyncDirty = false;
+      textSyncConflict = false;
+      textSyncSelectionLocal = false;
+      composingText = false;
+      remoteTextInput.disabled = true;
+      remoteTextInput.readOnly = false;
+      textInputReload.hidden = true;
+    }
+    function startTextSync() {
+      stopTextSync();
+      textSyncUnsaved = false;
+      remoteTextInput.value = '';
+      textInputStatus.textContent = 'Androidの入力欄を確認しています。';
+      requestTextSync('read');
+      textSyncPoll = setInterval(() => {
+        if (!textSyncPending && !textSyncDirty && !textSyncConflict && !composingText) requestTextSync('read');
+      }, 500);
+    }
+    function textDraft() {
+      return { text: remoteTextInput.value, start: remoteTextInput.selectionStart, end: remoteTextInput.selectionEnd };
+    }
+    function sameTextState(a, b) {
+      return a && b && a.token === b.token && a.text === b.text && a.start === b.start && a.end === b.end;
+    }
+    function textSyncFailed(message) {
+      textSyncConflict = true;
+      remoteTextInput.disabled = false;
+      remoteTextInput.readOnly = true;
+      textInputReload.hidden = false;
+      textInputStatus.textContent = `${message} 内容を確認し、読み直してください。`;
+    }
+    function requestTextSync(action) {
+      if (textSyncPending || textSyncConflict || !textInputEnabled.checked) return;
+      const id = ++nextTextInputId;
+      const draft = action === 'write' ? textDraft() : null;
+      const request = { type: 'syncFocusedText', id, action };
+      if (draft) Object.assign(request, {
+        token: textSyncState.token, expectedText: textSyncState.text,
+        expectedStart: textSyncState.start, expectedEnd: textSyncState.end, ...draft,
+      });
+      if (!sendControl(request)) {
+        textSyncFailed('文字の同期要求を送信できません。');
+        return;
+      }
+      textSyncPending = { id, action, draft, base: textSyncState };
+      textSyncTimeout = setTimeout(() => {
+        if (textSyncPending?.id !== id) return;
+        textSyncPending = null;
+        textSyncFailed('Androidから応答がありません。アプリが最新版か確認してください。');
+      }, 5000);
+    }
+    function flushTextSync() {
+      if (!textSyncState || !textSyncDirty || textSyncPending || textSyncConflict) return;
+      const draft = textDraft();
+      if (textSyncSelectionLocal && draft.text === textSyncState.text) {
+        textSyncDirty = false;
+        return;
+      }
+      if (draft.text === textSyncState.text && draft.start === textSyncState.start && draft.end === textSyncState.end) {
+        textSyncDirty = false;
+        return;
+      }
+      requestTextSync('write');
+    }
+    function receiveTextSync(message) {
+      const pending = textSyncPending;
+      if (!pending || message.id !== pending.id) return;
+      clearTimeout(textSyncTimeout);
+      textSyncPending = null;
+      if (message.error) {
+        if (pending.action === 'read' && !textSyncDirty && !composingText) {
+          textSyncState = null;
+          remoteTextInput.disabled = true;
+          textInputStatus.textContent = `入力欄を確認しています: ${message.error}`;
+          return;
+        }
+        textSyncFailed(`文字を同期できません: ${message.error}`);
+        return;
+      }
+      const state = message.state;
+      if (state !== null && (!state || !Number.isSafeInteger(state.token) || typeof state.text !== 'string' ||
+          state.text.length > 4096 || !Number.isInteger(state.start) || !Number.isInteger(state.end) ||
+          state.start < 0 || state.end < state.start || state.end > state.text.length)) {
+        textSyncFailed('Androidから不正な入力欄情報を受信しました。');
+        return;
+      }
+      const draft = textDraft();
+      const changedSinceWrite = pending.action === 'write' &&
+        (draft.text !== pending.draft.text || draft.start !== pending.draft.start || draft.end !== pending.draft.end);
+      if ((pending.action === 'read' && textSyncDirty && !sameTextState(pending.base, state)) ||
+          (pending.action === 'write' && changedSinceWrite &&
+            (!state || state.token !== pending.base.token || state.text !== pending.draft.text))) {
+        textSyncFailed('Android側の入力欄が変更されました。');
+        return;
+      }
+      if (!state || state.token !== textSyncState?.token) textSyncSelectionLocal = false;
+      if (state?.selectionAvailable === false) textSyncSelectionLocal = true;
+      if (pending.action === 'write' && state?.selectionApplied === false) textSyncSelectionLocal = true;
+      if (pending.action === 'write' && state?.selectionApplied === true) textSyncSelectionLocal = false;
+      textSyncState = state;
+      if (!state) {
+        textSyncDirty = false;
+        remoteTextInput.value = '';
+        remoteTextInput.disabled = true;
+        textInputStatus.textContent = '入力欄を検出できません。パスワード欄や一部の入力欄には対応しません。';
+        return;
+      }
+      remoteTextInput.disabled = false;
+      textInputStatus.textContent = textSyncSelectionLocal
+        ? '文字を同期中。選択範囲はHTML側のみで反映されます。'
+        : 'Androidの入力欄と同期中';
+      if (pending.action === 'write') textSyncDirty = changedSinceWrite;
+      if (!textSyncDirty && !composingText) {
+        if (remoteTextInput.value !== state.text) remoteTextInput.value = state.text;
+        if (!textSyncSelectionLocal &&
+            (remoteTextInput.selectionStart !== state.start || remoteTextInput.selectionEnd !== state.end)) {
+          remoteTextInput.setSelectionRange(state.start, state.end);
+        }
+      }
+      flushTextSync();
+    }
+    textInputReload.addEventListener('click', startTextSync);
+    remoteTextInput.addEventListener('compositionstart', () => { composingText = true; });
+    remoteTextInput.addEventListener('compositionend', () => {
+      composingText = false;
+      textSyncDirty = true;
+      setTimeout(flushTextSync, 0);
+    });
+    remoteTextInput.addEventListener('input', () => {
+      textSyncDirty = true;
+      flushTextSync();
+    });
+    remoteTextInput.addEventListener('select', () => {
+      if (document.activeElement !== remoteTextInput || !textSyncState) return;
+      textSyncDirty = true;
+      flushTextSync();
+    });
+    addKeyMapping.addEventListener('click', () => {
+      cancelJoystickSetup();
+      if (waitingForMappingPoint || mappingPoint) {
+        cancelKeyMapping('キーの登録をキャンセルしました。');
+        return;
+      }
+      if (keyMappings[currentOrientation()].size >= 8) {
+        keyMappingStatus.textContent = '登録できるキーは8個までです。';
+        return;
+      }
+      releaseKeys();
+      mappingPoint = null;
+      waitingForMappingPoint = true;
+      addKeyMapping.textContent = '登録をキャンセル';
+      keyMappingStatus.textContent = '映像上のタッチしたい位置をクリックしてください。';
+    });
+    keyMappingEnabled.addEventListener('change', () => {
+      if (!keyMappingEnabled.checked) releaseKeys();
+    });
+    window.addEventListener('keydown', event => {
+      syncInputOrientation();
+      if (joystickSetup) {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          cancelJoystickSetup();
+          joystickStatus.textContent = '登録をキャンセルしました。';
+          return;
+        }
+        if (['up', 'down', 'left', 'right'].includes(joystickSetup)) {
+          event.preventDefault();
+          if (keyMappings[currentOrientation()].has(event.code) ||
+              joysticks[currentOrientation()].some(stick =>
+                Object.entries(stick.keys).some(([direction, code]) =>
+                  code === event.code && (stick !== joystick || direction !== joystickSetup)))) {
+            joystickStatus.textContent = 'そのキーは別の方向に登録されています。';
+            return;
+          }
+          joystick.keys[joystickSetup] = event.code;
+          cancelJoystickSetup();
+          const saved = saveJoystick();
+          renderJoystick();
+          if (saved) joystickStatus.textContent = 'キーを登録しました。';
+          return;
+        }
+        if (joystickSetup === 'edit-game') return;
+      }
+      if (waitingForMappingPoint && event.key === 'Escape') {
+        event.preventDefault();
+        cancelKeyMapping('キーの登録をキャンセルしました。');
+        return;
+      }
+      if (mappingPoint) {
+        event.preventDefault();
+        if (event.key === 'Escape') {
+          cancelKeyMapping('キーの登録をキャンセルしました。');
+          return;
+        }
+        if (mappingPoint.landscape !== (frameW > frameH)) {
+          cancelKeyMapping('画面の向きが変わりました。もう一度登録してください。');
+          return;
+        }
+        if (joysticks[currentOrientation()].some(stick => Object.values(stick.keys).includes(event.code))) {
+          keyMappingStatus.textContent = 'そのキーはジョイスティックに登録されています。';
+          return;
+        }
+        keyMappings[currentOrientation()].set(event.code, mappingPoint);
+        cancelKeyMapping('');
+        const saved = saveKeyMappings();
+        if (saved) keyMappingStatus.textContent = `${event.code} を登録しました。`;
+        renderKeyMappings();
+        return;
+      }
+      const target = event.target;
+      if (event.isComposing || event.ctrlKey || event.altKey || event.metaKey ||
+          target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target.tagName))) return;
+      if (joystickEnabled.checked) {
+        const stick = joysticks[currentOrientation()].find(item =>
+          ['up', 'down', 'left', 'right'].every(key => item.keys[key]) &&
+          Object.values(item.keys).includes(event.code));
+        if (stick) {
+          const direction = Object.keys(stick.keys).find(key => stick.keys[key] === event.code);
+          event.preventDefault();
+          let held = joystickHeld.get(stick.id);
+          if (!held) {
+            held = { stick, keys: new Set(), pointer: null };
+            joystickHeld.set(stick.id, held);
+          }
+          if (!event.repeat && !held.keys.has(direction)) {
+            held.keys.add(direction);
+            moveJoystick(stick, held);
+          }
+          return;
+        }
+      }
+      if (!keyMappingEnabled.checked) return;
+      const point = keyMappings[currentOrientation()].get(event.code);
+      if (!point) return;
+      event.preventDefault();
+      if (event.repeat || heldKeys.has(event.code)) return;
+      if ((frameW > frameH) !== point.landscape) {
+        keyMappingStatus.textContent = '画面の向きが登録時と異なります。再登録してください。';
+        return;
+      }
+      const held = { pointerId: nextKeyPointerId--, x: point.x, y: point.y };
+      if (sendControl({ type: 'pointer', phase: 'down', ...held })) heldKeys.set(event.code, held);
+      else keyMappingStatus.textContent = 'キー操作を送信できません。先に接続してください。';
+    });
+    window.addEventListener('keyup', event => {
+      syncInputOrientation();
+      for (const held of joystickHeld.values()) {
+        const direction = Object.keys(held.stick.keys).find(key => held.stick.keys[key] === event.code);
+        if (direction && held.keys.has(direction)) {
+          event.preventDefault();
+          held.keys.delete(direction);
+          moveJoystick(held.stick, held);
+          return;
+        }
+      }
+      if (heldKeys.has(event.code)) { event.preventDefault(); releaseKey(event.code); }
+    });
+    window.addEventListener('blur', releaseKeys);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) releaseKeys(); });
+    setInterval(() => {
+      for (const held of heldKeys.values()) sendControl({ type: 'pointer', phase: 'move', ...held });
+      for (const held of joystickHeld.values()) {
+        if (held.pointer) sendControl({ type: 'pointer', phase: 'move', ...held.pointer });
+      }
+    }, 10000);
+
+    function stopLatencyProbe() {
+      clearInterval(latencyTimer);
+      latencyTimer = null;
+      lastLatencyPongAt = 0;
+      latencyProbes.clear();
+      latencyValueEl.textContent = '-- ms';
+    }
+
+    function sendLatencyProbe(channel) {
+      if (controlChannel !== channel || channel.readyState !== 'open') return;
+      const id = ++latencyProbeId;
+      latencyProbes.set(id, performance.now());
+      while (latencyProbes.size > 5) {
+        latencyProbes.delete(latencyProbes.keys().next().value);
+      }
+      if (!sendControl({ type: 'latencyPing', id })) latencyProbes.delete(id);
+    }
+
+    function startLatencyProbe(channel) {
+      stopLatencyProbe();
+      sendLatencyProbe(channel);
+      latencyTimer = setInterval(() => {
+        sendLatencyProbe(channel);
+        if (lastLatencyPongAt && performance.now() - lastLatencyPongAt > 3000) {
+          latencyValueEl.textContent = '-- ms';
+        }
+      }, 1000);
+    }
+
+    function stopScreenHeartbeat() {
+      clearInterval(screenHeartbeatTimer);
+      screenHeartbeatTimer = null;
+    }
+
+    function startScreenHeartbeat(channel) {
+      stopScreenHeartbeat();
+      const sendHeartbeat = () => {
+        if (controlChannel === channel && channel.readyState === 'open') {
+          sendControl({ type: 'screenHeartbeat' });
+        }
+      };
+      sendHeartbeat();
+      screenHeartbeatTimer = setInterval(sendHeartbeat, 60000);
+    }
+
+    function setNavigationButtonsEnabled(enabled) {
+      for (const [button] of navigationButtons) button.disabled = !enabled;
+      document.getElementById('refreshBtn').disabled = !enabled;
+    }
+
+    function resetProxyControl(message = '未接続') {
+      clearTimeout(proxyTimer);
+      proxyTimer = null;
+      proxyState = null;
+      proxyPendingId = null;
+      proxyBtn.disabled = true;
+      proxyBtn.textContent = 'プロキシ';
+      proxyStatusEl.textContent = message;
+      proxySummaryEl.textContent = message;
+    }
+
+    function renderProxyStatus(message) {
+      if (typeof message.enabled !== 'boolean' || typeof message.available !== 'boolean' ||
+          !Number.isSafeInteger(message.connected) || message.connected < 0 ||
+          !Number.isSafeInteger(message.limit) || message.limit < 1 ||
+          typeof message.status !== 'string') return;
+      if (proxyPendingId === null) {
+        clearTimeout(proxyTimer);
+        proxyTimer = null;
+      }
+      proxyState = message;
+      proxyBtn.textContent = message.enabled ? 'プロキシをオフ' : 'プロキシをオン';
+      proxyBtn.disabled = proxyPendingId !== null || controlChannel?.readyState !== 'open';
+      const state = !message.enabled ? 'オフ'
+        : !message.available && !message.concurrent ? 'オン・同時利用がオフのため待機中'
+        : !message.available ? 'オン・接続待機中'
+        : message.status;
+      proxyStatusEl.textContent = `${state} / 接続 ${message.connected} / ${message.limit}人`;
+      const summary = !message.enabled ? 'オフ' : message.available ? 'オン' : 'オン・待機中';
+      proxySummaryEl.textContent = `${summary} / 接続 ${message.connected} / ${message.limit}人`;
+    }
+
+    proxyBtn.addEventListener('click', () => {
+      if (!proxyState || proxyPendingId !== null) return;
+      const id = ++proxyRequestId;
+      if (!sendControl({ type: 'setProxyEnabled', id, enabled: !proxyState.enabled })) {
+        setStatus('プロキシ設定を送信できませんでした。', 'ng');
+        return;
+      }
+      proxyPendingId = id;
+      proxyBtn.disabled = true;
+      proxyTimer = setTimeout(() => {
+        proxyPendingId = null;
+        resetProxyControl('プロキシ設定の応答がありません。再接続してください。');
+      }, 15000);
+    });
+
+    function renderMediaSettings(settings) {
+      if (Number.isFinite(settings.quality)) mediaSettingsInputs.quality.value = settings.quality;
+      if (Number.isFinite(settings.resolution)) mediaSettingsInputs.resolution.value = settings.resolution;
+      if (Number.isFinite(settings.fps)) mediaSettingsInputs.fps.value = settings.fps;
+      if (Number.isFinite(settings.audioSampleRate)) mediaSettingsInputs.audioSampleRate.value = settings.audioSampleRate / 1000;
+      mediaSettingsOutputs.quality.value = `${mediaSettingsInputs.quality.value}%`;
+      mediaSettingsOutputs.resolution.value = `${mediaSettingsInputs.resolution.value}%`;
+      mediaSettingsOutputs.fps.value = `${mediaSettingsInputs.fps.value} fps`;
+      mediaSettingsOutputs.audioSampleRate.value = `${mediaSettingsInputs.audioSampleRate.value} kHz / ${24 + (Number(mediaSettingsInputs.audioSampleRate.value) - 16) * 1.25} kbps`;
+      if (!audioHasFormatMessages) audioSampleRate = Number(mediaSettingsInputs.audioSampleRate.value) * 1000;
+    }
+
+    function readMediaSettings() {
+      return {
+        quality: Number(mediaSettingsInputs.quality.value),
+        resolution: Number(mediaSettingsInputs.resolution.value),
+        fps: Number(mediaSettingsInputs.fps.value),
+        audioSampleRate: Number(mediaSettingsInputs.audioSampleRate.value) * 1000,
+      };
+    }
+
+    function sendMediaSettings() {
+      if (controlChannel?.readyState !== 'open') return;
+      clearTimeout(mediaSettingsTimer);
+      sendControl({ type: 'mediaSettings', ...readMediaSettings() });
+    }
+
+    function scheduleMediaSettings() {
+      renderMediaSettings(readMediaSettings());
+      clearTimeout(mediaSettingsTimer);
+      mediaSettingsTimer = setTimeout(sendMediaSettings, 250);
+    }
+
+    function sendNavigationAction(action, label) {
+      if (sendControl({ type: 'systemNavigation', action })) {
+        setStatus(`${label}を送信しました。`, 'ok');
+      } else {
+        setStatus('端末に接続してから操作してください。', 'warn');
+      }
+
+    }
+
+    document.getElementById('refreshBtn').addEventListener('click', () => {
+      if (sendControl({ type: 'refreshVideo' })) {
+        resetDecoder();
+        resetFramePresentation();
+        setStatus('画面を再描画しています。', 'warn');
+      } else {
+        setStatus('端末に接続してから操作してください。', 'warn');
+      }
+    });
+
+    function finishScreenshotRequest(message) {
+      if (message.id !== screenshotPendingId) return;
+      screenshotPendingId = null;
+      screenshotBtn.disabled = !(controlChannel?.readyState === 'open' ||
+        socket?.readyState === WebSocket.OPEN);
+      setStatus(message.error || 'AndroidのPictures/MirrorAgentに保存しました。',
+        message.error ? 'warn' : 'ok');
+    }
+
+    screenshotBtn.addEventListener('click', () => {
+      if (screenshotBtn.disabled || screenshotPendingId !== null) return;
+      const id = ++screenshotRequestId;
+      screenshotPendingId = id;
+      screenshotBtn.disabled = true;
+      let sent = false;
+      try {
+        const message = { type: 'screenshot', id };
+        if (controlChannel?.readyState === 'open') {
+          sent = sendControl(message);
+        } else if (socket?.readyState === WebSocket.OPEN) {
+          socket.send(JSON.stringify(message));
+          sent = true;
+        }
+      } catch (error) {
+        console.error('スクリーンショット要求を送信できません:', error);
+      }
+      if (!sent) {
+        screenshotPendingId = null;
+        screenshotBtn.disabled = false;
+        setStatus('スクリーンショット要求をAndroidに送信できませんでした。', 'warn');
+        return;
+      }
+      setStatus('Androidにスクリーンショットを保存しています。', 'warn');
+    });
+
+    function updateAudioButton() {
+      audioBtn.querySelector('.app-label').textContent = audioEnabled.checked ? '音声を停止' : '音声を再生';
+    }
+
+    function resetAudioState() {
+      closeAudioDecoder();
+      audioWireCodec = 'pcm';
+      audioHasFormatMessages = false;
+      opusFailed = false;
+      audioEnabled.checked = false;
+      audioStreaming = false;
+      audioPending = false;
+      audioPacketsReceived = 0;
+      audioPacketsInWindow = 0;
+      audioPacketsPerSecond = 0;
+      audioQueuedInWindow = 0;
+      audioQueuedPerSecond = 0;
+      audioLastPacketAt = 0;
+      audioStatusEl.dataset.state = 'waiting';
+      audioBtn.disabled = true;
+      audioNextTime = 0;
+      updateAudioButton();
+      const context = audioContext;
+      audioContext = null;
+      if (context && context.state !== 'closed') void context.close().catch(() => {});
+    }
+
+    async function resumeAudioPlayback() {
+      const AudioContextType = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextType) return false;
+      try {
+        if (!audioContext || audioContext.state === 'closed') {
+          audioContext = new AudioContextType();
+        }
+        if (audioContext.state !== 'running') await audioContext.resume();
+        return audioContext.state === 'running';
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function toggleAudio() {
+      if (audioPending) return;
+      const enabled = !audioEnabled.checked;
+      const audioTracks = remoteVideo.srcObject?.getAudioTracks() || [];
+      if (audioTracks.some(track => track.readyState === 'live')) {
+        audioEnabled.checked = enabled;
+        remoteVideo.muted = !enabled;
+        updateAudioButton();
+        if (enabled) {
+          try {
+            await remoteVideo.play();
+          } catch (error) {
+            audioEnabled.checked = false;
+            remoteVideo.muted = true;
+            updateAudioButton();
+            setStatus(`音声再生を開始できません: ${error}`, 'ng');
+            return;
+          }
+        }
+        setStatus(enabled ? 'Androidの音声を再生中です。' : '音声を停止しました。', 'ok');
+        return;
+      }
+      if (enabled) {
+        if (!await resumeAudioPlayback()) {
+          setStatus('このブラウザーは音声再生に対応していません。', 'ng');
+          return;
+        }
+        if (audioStreaming) {
+          audioEnabled.checked = true;
+          updateAudioButton();
+          renderAudioStatus();
+          return;
+        }
+      }
+      const controlOpen = controlChannel?.readyState === 'open';
+      if (!controlOpen && socket?.readyState !== WebSocket.OPEN) {
+        setStatus('接続してから音声を操作してください。', 'warn');
+        return;
+      }
+      audioPending = true;
+      audioEnabled.checked = enabled;
+      audioBtn.disabled = true;
+      const sent = controlOpen
+        ? sendControl({ type: 'audio', enabled })
+        : (socket.send(JSON.stringify({ type: 'audio', enabled })), true);
+      if (!sent) {
+        audioPending = false;
+        audioEnabled.checked = !enabled;
+        audioBtn.disabled = false;
+        setStatus('音声操作を送信できませんでした。', 'ng');
+        return;
+      }
+      renderAudioStatus();
+      setStatus(enabled ? '端末の音声共有を開始しています。' : '音声共有を停止しています。', 'warn');
+    }
+
+    function sendPointerBatch(points) {
+      for (let offset = 0; offset < points.length; offset += 64) {
+        sendControl({ type: 'pointerBatch', points: points.slice(offset, offset + 64) });
+      }
+    }
+
+    async function connect(manualOfferText = null) {
+      const endpoint = SIGNALING_ENDPOINT;
+      const room = pairingCodeEl.value.trim();
+      const manualMode = typeof manualOfferText === 'string';
+      let parsedOffer = null;
+      if (manualMode) {
+        try {
+          parsedOffer = JSON.parse(manualOfferText);
+          if (parsedOffer?.type !== 'offer' ||
+              typeof parsedOffer?.sdp !== 'string' ||
+              !parsedOffer.sdp) throw new Error();
+        } catch (_) {
+          setStatus('Androidアプリの接続情報を確認してください。', 'ng');
+          return;
+        }
+      } else {
+        if (!room) {
+          setStatus('接続コードを入力してください。', 'ng');
+          return;
+        }
+        if (!endpoint) {
+          setStatus('接続先を確認してください。', 'ng');
+          return;
+        }
+        try {
+          new URL(endpoint);
+        } catch (_) {
+          setStatus('接続先を確認してください。', 'ng');
+          return;
+        }
+      }
+
+      let session = null;
+      const generation = ++connectionGeneration;
+      setConnectionRequested(true);
+      try {
+        await disconnect();
+      } catch (_) {
+        if (generation === connectionGeneration) {
+          setStatus('以前の接続情報を解除できませんでした。接続を続けます。', 'warn');
+        }
+      }
+      if (generation !== connectionGeneration) return;
+      viewerClosing = false;
+      manualConnectionActive = manualMode;
+      signalingStatus = 'connecting';
+      signalPeerOnline = false;
+      signalClientId = manualMode
+        ? null
+        : crypto.randomUUID().replaceAll('-', '');
+      pendingIceCandidates = [];
+      signalSendQueue = Promise.resolve();
+      let peer;
+      try {
+        peer = new RTCPeerConnection({
+          iceServers: manualMode
+            ? []
+            : [{ urls: 'stun:stun.l.google.com:19302' }],
+        });
+      } catch (error) {
+        setConnectionRequested(false);
+        finishUsage(session);
+        setStatus(`接続を開始できませんでした: ${error.message}`, 'ng');
+        return;
+      }
+      peerConnection = peer;
+      peer.onicecandidate = event => {
+        if (peer !== peerConnection || viewerClosing) return;
+        if (manualMode) return;
+        const candidate = event.candidate;
+        if (!candidate) return;
+        void sendSignal({
+          type: 'candidate',
+          candidate: candidate.candidate,
+          sdpMid: candidate.sdpMid,
+          sdpMLineIndex: candidate.sdpMLineIndex,
+        });
+      };
+      peer.ontrack = event => {
+        if (peer !== peerConnection || viewerClosing) return;
+        if ('playoutDelayHint' in event.receiver) event.receiver.playoutDelayHint = 0;
+        if ('jitterBufferTarget' in event.receiver) event.receiver.jitterBufferTarget = 0;
+        remoteVideo.srcObject = event.streams[0] || new MediaStream([event.track]);
+        frameW = event.track.getSettings().width || remoteVideo.videoWidth || frameW;
+        frameH = event.track.getSettings().height || remoteVideo.videoHeight || frameH;
+        updateQualityDisplay();
+        observeRemoteVideoFrames();
+        void remoteVideo.play().catch(() => {});
+      };
+      remoteVideo.onresize = () => {
+        frameW = remoteVideo.videoWidth || frameW;
+        frameH = remoteVideo.videoHeight || frameH;
+        syncInputOrientation();
+        updateQualityDisplay();
+        renderJoystick();
+      };
+      peer.ondatachannel = event => {
+        if (peer !== peerConnection || viewerClosing) return;
+        const channel = event.channel;
+        channel.binaryType = 'arraybuffer';
+        if (channel.label === 'mirror-audio') {
+          audioChannel = channel;
+          channel.onmessage = async event => {
+            try {
+              if (typeof event.data === 'string') {
+                const message = JSON.parse(event.data);
+                if (message.type === 'audioFormat') setAudioWireFormat(message);
+                return;
+              }
+              const buffer = event.data instanceof ArrayBuffer
+                ? event.data
+                : await event.data.arrayBuffer();
+              recordAudioPacket(new Uint8Array(buffer));
+            } catch (error) {
+              setStatus(`音声データを処理できません: ${error}`, 'ng');
+            }
+          };
+          return;
+        }
+        if (channel.label === 'mirror-video') {
+          videoChannel = channel;
+          channel.onmessage = async event => {
+            if (typeof event.data === 'string') return;
+            try {
+              const buffer = event.data instanceof ArrayBuffer
+                ? event.data
+                : await event.data.arrayBuffer();
+              const bytes = new Uint8Array(buffer);
+              if (bytes[0] === 3 && streamFormat === 'jpeg') {
+                const sequence = ++frameSequence;
+                const bitmap = await createImageBitmap(
+                  new Blob([bytes.subarray(1)], { type: 'image/jpeg' }),
+                );
+                if (videoChannel !== channel || sequence !== frameSequence) {
+                  bitmap.close();
+                  return;
+                }
+                frameW = bitmap.displayWidth || bitmap.width;
+                frameH = bitmap.displayHeight || bitmap.height;
+                markFrameReceived();
+                recordViewerFrame();
+                if (latestBitmap) latestBitmap.close();
+                latestBitmap = bitmap;
+                requestDraw();
+              } else if (streamFormat === 'h264') {
+                receiveVideo(bytes, { kind: 'p2p', channel, controlChannel });
+              }
+            } catch (_) {}
+          };
+          return;
+        }
+        if (channel.label !== 'mirror-control') return;
+        controlChannel = channel;
+        controlChannel.onopen = () => {
+          if (peer !== peerConnection || channel !== controlChannel || viewerClosing) return;
+          session = startUsage();
+          setConnectionState('connected');
+          setNavigationButtonsEnabled(true);
+          updateKeyboardConnection(true);
+          for (const input of Object.values(mediaSettingsInputs)) input.disabled = false;
+          audioBtn.disabled = false;
+          startLatencyProbe(controlChannel);
+          startScreenHeartbeat(controlChannel);
+          void resumeAudioPlayback();
+          void (async () => {
+            let opus = false;
+            try {
+              opus = typeof AudioDecoder !== 'undefined' &&
+                (await AudioDecoder.isConfigSupported({ codec: 'opus', sampleRate: 48000, numberOfChannels: 1 })).supported;
+            } catch (error) {
+              console.warn('Opus能力確認に失敗しました。PCMを使用します。', error);
+            }
+            if (controlChannel === channel && channel.readyState === 'open') {
+              sendControl({ type: 'audioCapabilities', opus });
+            }
+          })();
+          sendControl({ type: 'getMediaSettings' });
+          resetProxyControl('プロキシの状態を確認中');
+          sendControl({ type: 'getProxyStatus' });
+          proxyTimer = setTimeout(() => resetProxyControl('プロキシ状態を取得できません。アプリを更新してください。'), 10000);
+          void requestPeerVideo(channel);
+          setStatus('Androidに接続しました。画面を操作できます。', 'ok');
+        };
+        controlChannel.onclose = () => {
+          if (peer !== peerConnection || channel !== controlChannel) return;
+          setConnectionState(manualMode ? 'connecting' : 'reconnecting');
+          releaseKeys();
+          updateKeyboardConnection(false);
+          stopLatencyProbe();
+          stopScreenHeartbeat();
+          clearTimeout(mediaSettingsTimer);
+          setNavigationButtonsEnabled(false);
+          for (const input of Object.values(mediaSettingsInputs)) input.disabled = true;
+          audioBtn.disabled = true;
+          resetProxyControl();
+          audioChannel = null;
+          videoChannel = null;
+          screenshotBtn.disabled = true;
+          screenshotPendingId = null;
+          resetAudioState();
+          resetDecoder();
+          streamFormat = 'jpeg';
+          setStatus('Androidとの接続が切れました。', 'warn');
+          if (!manualMode) scheduleReconnect();
+        };
+        controlChannel.onmessage = async event => {
+          if (typeof event.data !== 'string') return;
+          try {
+            const message = JSON.parse(event.data);
+            if (message.type === 'textSyncResult') {
+              receiveTextSync(message);
+              return;
+            }
+            if (message.type === 'textInputResult') {
+              textInputStatus.textContent = message.error ? `文字入力できません: ${message.error}` : '文字を送信しました。';
+              return;
+            }
+            if (message.type === 'latencyPong' && Number.isSafeInteger(message.id)) {
+              const sentAt = latencyProbes.get(message.id);
+              if (sentAt !== undefined) {
+                latencyProbes.delete(message.id);
+                lastLatencyPongAt = performance.now();
+                latencyValueEl.textContent = `${Math.round(lastLatencyPongAt - sentAt)} ms`;
+              }
+              return;
+            }
+            if (message.type === 'audio') {
+              audioStreaming = message.enabled === true;
+              if (!audioStreaming) audioEnabled.checked = false;
+              audioPending = false;
+              audioBtn.disabled = controlChannel?.readyState !== 'open';
+              if (message.sampleRate && !audioHasFormatMessages) audioSampleRate = message.sampleRate;
+              if (!audioStreaming) audioNextTime = 0;
+              updateAudioButton();
+              renderAudioStatus();
+              if (message.error) setStatus(message.error, 'ng');
+              return;
+            }
+            if (message.type === 'screenshotResult') {
+              finishScreenshotRequest(message);
+              return;
+            }
+            if (message.type === 'audioNotice') {
+              setStatus(message.message, 'warn');
+              return;
+            }
+            if (message.type === 'mediaSettings') {
+              renderMediaSettings(message);
+              return;
+            }
+            if (message.type === 'proxyStatus') {
+              renderProxyStatus(message);
+              return;
+            }
+            if (message.type === 'proxyResult' && message.id === proxyPendingId) {
+              clearTimeout(proxyTimer);
+              proxyPendingId = null;
+              proxyBtn.disabled = true;
+              proxyTimer = setTimeout(() => resetProxyControl('プロキシ状態を取得できません。再接続してください。'), 10000);
+              if (message.error) setStatus(`プロキシ設定を変更できませんでした: ${message.error}`, 'ng');
+              return;
+            }
+            if (message.type === 'refreshVideoResult' && message.error) {
+              setStatus(`再描画できませんでした: ${message.error}`, 'ng');
+              return;
+            }
+            if (message.type === 'stream' &&
+                (message.format === 'h264' || message.format === 'jpeg')) {
+              resetDecoder();
+              resetFramePresentation();
+              streamFormat = message.format;
+              setStatus('Androidから画面を受信しています。', 'ok');
+              return;
+            }
+            if (message.type !== 'systemNavigationResult') return;
+            const labels = { back: '戻る', home: 'ホーム', recents: 'アプリ切替' };
+            const label = labels[message.action];
+            if (!label) return;
+            const failureMessages = {
+              service_unavailable: 'Android端末でMirrorAgentのユーザー補助サービスを有効にしてください。',
+              unsupported_action: `${label}操作はこの端末で未対応です。`,
+              action_rejected: `Androidが${label}操作を受け付けませんでした。端末のナビゲーション設定を確認してください。`,
+            };
+            setStatus(
+              message.ok ? `${label}を実行しました。` : failureMessages[message.error] || `${label}に失敗しました: ${message.error || '原因不明'}`,
+              message.ok ? 'ok' : 'warn',
+            );
+          } catch (_) {}
+        };
+      };
+      peer.onconnectionstatechange = () => {
+        if (peer !== peerConnection) return;
+        if (peer.connectionState === 'connected') {
+          updateMacroConnection(controlChannel?.readyState === 'open');
+          clearTimeout(reconnectTimer);
+          reconnectTimer = null;
+          setStatus('Androidに接続しました。画面を待っています。', 'ok');
+        } else if (peer.connectionState === 'failed') {
+          updateMacroConnection(false);
+          setConnectionState(manualMode ? 'connecting' : 'reconnecting');
+          setStatus('Androidに接続できませんでした。両方の端末のネットワークを確認してください。', 'ng');
+          if (!manualMode) scheduleReconnect();
+        } else if (peer.connectionState === 'disconnected') {
+          updateMacroConnection(false);
+          setConnectionState(manualMode ? 'connecting' : 'reconnecting');
+          setStatus('Androidとの接続が不安定です。', 'warn');
+          if (!manualMode) scheduleReconnect();
+        }
+      };
+
+      try {
+        if (manualMode) {
+          await peer.setRemoteDescription({
+            type: 'offer',
+            sdp: parsedOffer.sdp,
+          });
+          await flushIceCandidates();
+          const answer = await peer.createAnswer();
+          await peer.setLocalDescription(answer);
+          await waitForIceGathering(peer);
+          if (peer !== peerConnection || viewerClosing) return;
+          const localDescription = peer.localDescription || answer;
+          manualAnswerEl.value = JSON.stringify({
+            type: localDescription.type,
+            sdp: localDescription.sdp,
+          });
+          copyManualAnswerBtn.disabled = false;
+          setStatus('返答を作成しました。Androidアプリに貼り付けてください。', 'ok');
+        } else {
+          const registration = postSignal('register');
+          pendingSignalRegister = registration;
+          await registration;
+          if (peer !== peerConnection || viewerClosing) return;
+          pendingSignalRegister = null;
+          setStatus('接続しています', 'warn');
+          pollSignals();
+        }
+      } catch (error) {
+        if (peer !== peerConnection || viewerClosing) return;
+        pendingSignalRegister = null;
+        setStatus(
+          manualMode
+            ? '手動接続を準備できませんでした。接続情報とネットワークを確認してください。'
+            : 'Androidへの接続準備に失敗しました。接続コードを確認してください。',
+          'ng',
+        );
+        if (manualMode) {
+          setConnectionRequested(false);
+          try {
+            await disconnect();
+          } catch (_) {
+            setStatus('接続準備と接続情報の解除に失敗しました。', 'ng');
+          } finally {
+            finishUsage(session);
+          }
+        }
+        else scheduleReconnect();
+      }
+    }
+
+    async function waitForIceGathering(peer) {
+      if (peer.iceGatheringState === 'complete') return;
+      await new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => {
+          peer.removeEventListener('icegatheringstatechange', onStateChange);
+          reject(new Error('接続準備がタイムアウトしました'));
+        }, 25000);
+        const onStateChange = () => {
+          if (peer.iceGatheringState !== 'complete') return;
+          clearTimeout(timeout);
+          peer.removeEventListener('icegatheringstatechange', onStateChange);
+          resolve();
+        };
+        peer.addEventListener('icegatheringstatechange', onStateChange);
+        onStateChange();
+      });
+    }
+
+    async function disconnect() {
+      releaseKeys();
+      updateKeyboardConnection(false);
+      viewerClosing = true;
+      manualConnectionActive = false;
+      clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+      clearTimeout(signalPollTimer);
+      signalPollTimer = null;
+      const identity = signalClientId ? signalIdentity() : null;
+      const registration = pendingSignalRegister;
+      pendingSignalRegister = null;
+      signalClientId = null;
+      lastSignalPollAt = 0;
+      signalingStatus = 'idle';
+      signalPeerOnline = false;
+      signalPollInFlight = false;
+      const peer = peerConnection;
+      const session = usageSession;
+      peerConnection = null;
+      screenshotPendingId = null;
+      stopLatencyProbe();
+      stopScreenHeartbeat();
+      clearTimeout(mediaSettingsTimer);
+      controlChannel?.close();
+      controlChannel = null;
+      audioChannel = null;
+      videoChannel = null;
+      setNavigationButtonsEnabled(false);
+      for (const input of Object.values(mediaSettingsInputs)) input.disabled = true;
+      audioBtn.disabled = true;
+      resetProxyControl();
+      resetAudioState();
+      if (peer && session && session.endedAt === null) {
+        let timeout;
+        const sampled = await Promise.race([
+          sampleUsage(peer, session).then(() => true),
+          new Promise(resolve => { timeout = setTimeout(() => resolve(false), 500); }),
+        ]);
+        clearTimeout(timeout);
+        if ((!sampled || session.error) && session === usageSession) {
+          session.partial = true;
+          renderUsage(session);
+        }
+      }
+      peer?.close();
+      finishUsage(session);
+      videoFrameObserverToken++;
+      remoteVideo.srcObject = null;
+      resetDecoder();
+      resetFramePresentation();
+      if (identity) {
+        if (registration) {
+          try { await registration; } catch (_) {}
+        }
+        await postSignal('unregister', identity);
+      }
+    }
+
+    function scheduleReconnect(delay = 5000) {
+      if (viewerClosing || manualConnectionActive || reconnectTimer) return;
+      setConnectionState('reconnecting');
+      reconnectTimer = setTimeout(() => {
+        reconnectTimer = null;
+        if (!viewerClosing) void connect();
+      }, delay);
+    }
+
+    function checkResume() {
+      if (viewerClosing || manualConnectionActive || !signalClientId) return;
+      if (!peerConnection || ['failed', 'disconnected', 'closed'].includes(peerConnection.connectionState) ||
+          (lastSignalPollAt && Date.now() - lastSignalPollAt >= 20000)) {
+        setStatus('接続を確認しています。自動で再接続します。', 'warn');
+        scheduleReconnect(500);
+      }
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) checkResume();
+    });
+    window.addEventListener('focus', checkResume);
+    window.addEventListener('pageshow', event => { if (event.persisted) checkResume(); });
+    window.addEventListener('pagehide', event => {
+      if (event.persisted) return;
+      if (!signalClientId) return;
+      const body = JSON.stringify({ action: 'unregister', ...signalIdentity() });
+      navigator.sendBeacon(SIGNALING_ENDPOINT, new Blob([body], { type: 'text/plain' }));
+    });
+
+    async function requestH264(currentSocket) {
+      if (typeof VideoDecoder === 'undefined' || !isSecureContext) return;
+      try {
+        const support = await VideoDecoder.isConfigSupported({ codec: 'avc1.42E01E', optimizeForLatency: true });
+        if (support.supported && socket === currentSocket && currentSocket.readyState === WebSocket.OPEN) {
+          currentSocket.send(JSON.stringify({ type: 'video', enabled: true }));
+        }
+      } catch (_) {}
+    }
+
+    async function requestPeerVideo(channel) {
+      let h264Supported = false;
+      if (typeof VideoDecoder !== 'undefined' && isSecureContext) {
+        try {
+          const support = await VideoDecoder.isConfigSupported({
+            codec: 'avc1.42E01E',
+            optimizeForLatency: true,
+          });
+          h264Supported = support.supported === true;
+        } catch (_) {}
+      }
+      if (controlChannel !== channel || channel.readyState !== 'open') return;
+      channel.send(JSON.stringify({ type: 'video', enabled: h264Supported }));
+    }
+
+    function detectLandscapeContent(bitmap, width, height) {
+      const bounds = viewerEl.getBoundingClientRect();
+      const fullFrame = { x: 0, y: 0, width, height };
+      if (height <= width * 1.25 || bounds.width <= bounds.height * 1.1) {
+        return fullFrame;
+      }
+
+      const sampleWidth = 128;
+      const sampleHeight = Math.max(1, Math.round(sampleWidth * height / width));
+      cropDetectionCanvas.width = sampleWidth;
+      cropDetectionCanvas.height = sampleHeight;
+      const sampleContext = cropDetectionCanvas.getContext('2d', { willReadFrequently: true });
+      sampleContext.drawImage(bitmap, 0, 0, sampleWidth, sampleHeight);
+      const pixels = sampleContext.getImageData(0, 0, sampleWidth, sampleHeight).data;
+      const rowThreshold = Math.ceil(sampleWidth * 0.04);
+      let firstContentRow = -1;
+      let lastContentRow = -1;
+
+      for (let y = 0; y < sampleHeight; y++) {
+        let coloredPixels = 0;
+        for (let x = 0; x < sampleWidth; x++) {
+          const offset = (y * sampleWidth + x) * 4;
+          if (Math.max(pixels[offset], pixels[offset + 1], pixels[offset + 2]) > 24) {
+            coloredPixels++;
+          }
+        }
+        if (coloredPixels >= rowThreshold) {
+          if (firstContentRow < 0) firstContentRow = y;
+          lastContentRow = y;
+        }
+      }
+
+      if (firstContentRow < 0 || lastContentRow <= firstContentRow) return fullFrame;
+      const sampleScale = height / sampleHeight;
+      const margin = Math.ceil(sampleScale);
+      const cropY = Math.max(0, Math.floor(firstContentRow * sampleScale) - margin);
+      const cropBottom = Math.min(height, Math.ceil((lastContentRow + 1) * sampleScale) + margin);
+      const cropHeight = cropBottom - cropY;
+      if (cropHeight >= height * 0.8 || cropHeight <= height * 0.15 || width / cropHeight <= 1.2) {
+        return fullFrame;
+      }
+      return { x: 0, y: cropY, width, height: cropHeight };
+    }
+
+    function drawLoop() {
+      rafScheduled = false;
+      if (latestBitmap) {
+        if (lastBitmap) lastBitmap.close();
+        lastBitmap = latestBitmap;
+        latestBitmap = null;
+      }
+      if (!lastBitmap) return;
+
+      const width = lastBitmap.displayWidth || lastBitmap.width;
+      const height = lastBitmap.displayHeight || lastBitmap.height;
+      frameW = width;
+      frameH = height;
+      syncInputOrientation();
+      frameCrop = detectLandscapeContent(lastBitmap, width, height);
+      if (canvas.width !== frameCrop.width || canvas.height !== frameCrop.height) {
+        canvas.width = frameCrop.width;
+        canvas.height = frameCrop.height;
+      }
+      ctx.drawImage(
+        lastBitmap,
+        frameCrop.x,
+        frameCrop.y,
+        frameCrop.width,
+        frameCrop.height,
+        0,
+        0,
+        frameCrop.width,
+        frameCrop.height,
+      );
+      screenshotBtn.disabled = false;
+      updateQualityDisplay();
+      if (keyboardPanel.open) renderJoystickPreview();
+    }
+
+    function requestDraw() {
+      if (rafScheduled) {
+        return;
+      }
+      rafScheduled = true;
+      requestAnimationFrame(drawLoop);
+    }
+
+    function connectLegacyRelay() {
+      const endpoint = SIGNALING_ENDPOINT;
+      const pairingCode = pairingCodeEl.value.trim();
+
+      if (!endpoint) {
+        setStatus('接続先URLを入力してください。', 'ng');
+        return;
+      }
+      if (!pairingCode) {
+        setStatus('Androidに表示された接続コードを入力してください。', 'ng');
+        return;
+      }
+
+      if (socket && socket.readyState <= WebSocket.OPEN) {
+        socket.close(1000, 'reconnect');
+      }
+      clearTimeout(connectionTimeout);
+      resetDecoder();
+      streamFormat = 'jpeg';
+      hostConnected = false;
+      hasReceivedFrame = false;
+      latestHostStats = null;
+      latestRelayStats = null;
+      receivedBinaryCount = 0;
+      lastBinarySize = 0;
+      lastFrameIssue = null;
+      hostSendFps = 0;
+      relayForwardFps = 0;
+      viewerFps = 0;
+      viewerFramesInWindow = 0;
+      viewerWindowStartedAt = performance.now();
+      lastViewerFrameAt = 0;
+
+      const url = buildViewerUrl(endpoint, pairingCode);
+      if (!url) {
+        setStatus('接続先URLの形式が不正です。', 'ng');
+        return;
+      }
+      setStatus(`接続中: ${url}`, 'warn');
+      const currentSocket = new WebSocket(url);
+      socket = currentSocket;
+      resetAudioState();
+      currentSocket.binaryType = 'arraybuffer';
+
+      currentSocket.onopen = async () => {
+        if (socket !== currentSocket) return;
+        await onAuthenticated();
+        connectionTimeout = setTimeout(() => {
+          if (socket !== currentSocket || hasReceivedFrame) return;
+          setStatus(
+            !hostConnected
+              ? 'Androidが見つかりません。アプリで画面共有を開始し、接続コードを確認してください。'
+              : 'Androidに接続しましたが、画面が届きません。アプリの画面共有状態を確認してください。',
+            'ng',
+          );
+        }, 8000);
+      };
+
+      async function onAuthenticated() {
+        if (socket !== currentSocket) return;
+        setStatus('接続しています', 'warn');
+        audioBtn.disabled = false;
+        await requestH264(currentSocket);
+      }
+
+      currentSocket.onmessage = async (event) => {
+        if (typeof event.data === 'string') {
+          try {
+            const message = JSON.parse(event.data);
+            if (message.type === 'relayPeer') {
+              if (message.role === 'host') {
+                if (message.connected === true) {
+                  hostConnected = true;
+                  await requestH264(currentSocket);
+                } else if (!latestHostStats || performance.now() - latestHostStats.receivedAt > 5000) {
+                  hostConnected = false;
+                }
+                if (!hasReceivedFrame) {
+                  setStatus(
+                    hostConnected ? 'Androidに接続しました。画面を待っています。' : 'Androidを待っています。',
+                    'warn',
+                  );
+                }
+              }
+            }
+            if (message.type === 'hostStats') {
+              hostConnected = true;
+              const now = performance.now();
+              const sent = message.format === 'h264' ? message.h264Sent : message.jpegSent;
+              if (latestHostStats && latestHostStats.format === message.format) {
+                const elapsed = (now - latestHostStats.receivedAt) / 1000;
+                if (elapsed > 0) {
+                  const previousSent = message.format === 'h264'
+                    ? latestHostStats.h264Sent
+                    : latestHostStats.jpegSent;
+                  hostSendFps = Math.max(0, Math.round((sent - previousSent) / elapsed));
+                }
+              }
+              message.receivedAt = now;
+              latestHostStats = message;
+              renderPipelineStatus();
+            }
+            if (message.type === 'relayStats') {
+              const now = performance.now();
+              if (latestRelayStats) {
+                const elapsed = (now - latestRelayStats.receivedAt) / 1000;
+                if (elapsed > 0) {
+                  relayForwardFps = Math.max(0, Math.round(
+                    (message.binaryForwarded - latestRelayStats.binaryForwarded) / elapsed,
+                  ));
+                }
+              }
+              message.receivedAt = now;
+              latestRelayStats = message;
+              renderPipelineStatus();
+            }
+            if (message.type === 'audio') {
+              audioStreaming = message.enabled === true;
+              if (!audioStreaming) audioEnabled.checked = false;
+              audioPending = false;
+              audioBtn.disabled = socket !== currentSocket || currentSocket.readyState !== WebSocket.OPEN;
+              if (audioStreaming && message.sampleRate) audioSampleRate = message.sampleRate;
+              if (!audioStreaming) audioNextTime = 0;
+              updateAudioButton();
+              renderAudioStatus();
+              if (message.error) setStatus(message.error, 'ng');
+            }
+            if (message.type === 'screenshotResult') {
+              finishScreenshotRequest(message);
+            }
+            if (message.type === 'videoBatch' && Number.isSafeInteger(message.id)) {
+              videoTimestamp = message.id;
+            }
+            if (message.type === 'stream' && (message.format === 'h264' || message.format === 'jpeg')) {
+              hostConnected = true;
+              resetDecoder();
+              streamFormat = message.format;
+              setStatus('Androidから画面を受信しています。', 'ok');
+              if (streamFormat === 'h264') {
+                videoTimeout = setTimeout(() => fallbackToJpeg(currentSocket), 5000);
+              }
+            }
+          } catch (_) {}
+          return;
+        }
+
+        const buffer = event.data instanceof ArrayBuffer
+          ? event.data
+          : await event.data.arrayBuffer();
+        const bytes = new Uint8Array(buffer);
+        receivedBinaryCount++;
+        lastBinarySize = bytes.byteLength;
+        if (bytes[0] === 2) {
+          recordAudioPacket(bytes.subarray(1));
+          return;
+        }
+        hostConnected = true;
+        if (streamFormat === 'h264') {
+          receiveVideo(bytes, currentSocket);
+          return;
+        }
+
+        if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) {
+          lastFrameIssue = '画面データを読み取れませんでした。もう一度接続してください。';
+          setStatus(lastFrameIssue, 'ng');
+          return;
+        }
+
+        const sequence = ++frameSequence;
+        try {
+          const bitmap = await createImageBitmap(new Blob([buffer], { type: 'image/jpeg' }));
+          if (socket !== currentSocket || sequence !== frameSequence) {
+            bitmap.close();
+            return;
+          }
+          markFrameReceived();
+          recordViewerFrame();
+          if (latestBitmap) {
+            latestBitmap.close();
+          }
+          latestBitmap = bitmap;
+          requestDraw();
+        } catch (err) {
+          lastFrameIssue = '画面を表示できませんでした。もう一度接続してください。';
+          setStatus(lastFrameIssue, 'ng');
+        }
+      };
+
+      currentSocket.onerror = () => {
+        if (socket !== currentSocket) return;
+        setStatus('WebSocketエラーが発生しました。', 'ng');
+      };
+
+      currentSocket.onclose = (ev) => {
+        if (socket !== currentSocket) return;
+        clearTimeout(connectionTimeout);
+        resetDecoder();
+        resetAudioState();
+        setStatus(
+          ev.code === 1006
+            ? '接続が切れました。接続先とネットワークを確認してください。'
+            : `切断: code=${ev.code}`,
+          ev.code === 1006 ? 'ng' : 'warn',
+        );
+      };
+    }
+
+    function pointOnFrame(clientX, clientY, clamp = false) {
+      const rect = canvas.getBoundingClientRect();
+      const rotated = viewerEl.classList.contains('rotated');
+      const crop = frameCrop || { x: 0, y: 0, width: frameW, height: frameH };
+      const layoutWidth = canvas.offsetWidth || rect.width;
+      const layoutHeight = canvas.offsetHeight || rect.height;
+      let localX = clientX - rect.left;
+      let localY = clientY - rect.top;
+      if (rotated) {
+        localX = layoutWidth / 2 + clientY - (rect.top + rect.height / 2);
+        localY = layoutHeight / 2 - clientX + (rect.left + rect.width / 2);
+      }
+      const scale = Math.min(layoutWidth / crop.width, layoutHeight / crop.height);
+      const width = crop.width * scale;
+      const height = crop.height * scale;
+      const x = (localX - (layoutWidth - width) / 2) / width;
+      const y = (localY - (layoutHeight - height) / 2) / height;
+      if (!clamp && (x < 0 || x > 1 || y < 0 || y > 1)) return null;
+      return {
+        x: Math.max(0, Math.min(1, x)),
+        y: Math.max(0, Math.min(1, y)),
+      };
+    }
+
+    function sendPointerMoves(ev) {
+      const pointer = activePointers.get(ev.pointerId);
+      if (!pointer || controlChannel?.readyState !== 'open') return;
+      const point = pointOnFrame(ev.clientX, ev.clientY, true);
+      if (!point) return;
+      if (point.x === pointer.x && point.y === pointer.y) return;
+      activePointers.set(ev.pointerId, point);
+      sendCanvasControl({ type: 'pointer', phase: 'move', pointerId: ev.pointerId, ...point });
+    }
+
+    connectBtn.addEventListener('click', async () => {
+      if (!connectionRequested) {
+        void connect();
+        return;
+      }
+      const generation = ++connectionGeneration;
+      const session = usageSession;
+      setConnectionRequested(false);
+      setStatus('接続を解除しました。', 'warn');
+      try {
+        await disconnect();
+      } catch (_) {
+        if (generation === connectionGeneration) {
+          setStatus('接続は解除しましたが、接続情報の解除に失敗しました。', 'warn');
+        }
+      } finally {
+        finishUsage(session);
+      }
+    });
+    pairingCodeEl.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.isComposing) {
+        event.preventDefault();
+        if (!connectionRequested) connectBtn.click();
+      }
+    });
+    manualConnectBtn.addEventListener('click', async () => {
+      const offer = manualOfferEl.value.trim();
+      if (!offer) {
+        setStatus('Androidアプリの接続情報を貼り付けてください。', 'ng');
+        return;
+      }
+      manualAnswerEl.value = '';
+      copyManualAnswerBtn.disabled = true;
+      manualConnectBtn.disabled = true;
+      try {
+        await connect(offer);
+      } finally {
+        manualConnectBtn.disabled = false;
+      }
+    });
+    copyManualAnswerBtn.addEventListener('click', async () => {
+      if (!manualAnswerEl.value) return;
+      try {
+        await navigator.clipboard.writeText(manualAnswerEl.value);
+        setStatus('返答をコピーしました。Androidアプリに貼り付けてください。', 'ok');
+      } catch (_) {
+        manualAnswerEl.focus();
+        manualAnswerEl.select();
+        setStatus('返答を選択しました。コピーしてAndroidアプリに貼り付けてください。', 'warn');
+      }
+    });
+    audioBtn.addEventListener('click', toggleAudio);
+    for (const input of Object.values(mediaSettingsInputs)) {
+      input.addEventListener('input', scheduleMediaSettings);
+      input.addEventListener('change', sendMediaSettings);
+    }
+    for (const [button, action, label] of navigationButtons) {
+      button.addEventListener('click', () => sendNavigationAction(action, label));
+    }
+    rotateBtn.addEventListener('click', () => {
+      const rotated = viewerEl.classList.toggle('rotated');
+      rotateBtn.querySelector('.app-label').textContent = rotated ? '回転を戻す' : '回転';
+      rotateBtn.title = rotated ? '映像を元の向きに戻します' : '映像を90度回転します';
+      rotateBtn.setAttribute('aria-label', rotateBtn.title);
+      rotateBtn.setAttribute('aria-pressed', String(rotated));
+      updateQualityDisplay();
+      renderJoystickPreview();
+    });
+    window.addEventListener('resize', () => {
+      updateQualityDisplay();
+      renderJoystickPreview();
+    });
+    fullscreenBtn.addEventListener('click', async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await viewerEl.requestFullscreen();
+      } catch (_) {
+        setStatus('全画面表示を利用できません。', 'ng');
+      }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      const label = document.fullscreenElement === viewerEl ? '全画面を終了' : '映像を全画面表示';
+      fullscreenBtn.title = label;
+      fullscreenBtn.setAttribute('aria-label', label);
+      updateQualityDisplay();
+      requestDraw();
+      renderJoystickPreview();
+    });
+
+    canvas.addEventListener('pointerdown', (ev) => {
+      if (!controlChannel || controlChannel.readyState !== 'open' || ev.button !== 0 || activePointers.size >= 20) return;
+      const point = pointOnFrame(ev.clientX, ev.clientY);
+      if (!point) return;
+      canvas.focus();
+      if (joystickSetup) {
+        joystickStatus.textContent = joystickSetup.startsWith('edit-')
+          ? '円を移動、端をドラッグして大きさを調整。'
+          : '割り当てるキーを押してください（Escでキャンセル）。';
+        ev.preventDefault();
+        return;
+      }
+      if (waitingForMappingPoint) {
+        waitingForMappingPoint = false;
+        mappingPoint = { ...point, landscape: frameW > frameH };
+        keyMappingStatus.textContent = '割り当てるキーを押してください（Escでキャンセル）。';
+        ev.preventDefault();
+        return;
+      }
+      activePointers.set(ev.pointerId, point);
+      canvas.setPointerCapture(ev.pointerId);
+      sendCanvasControl({ type: 'pointer', phase: 'down', pointerId: ev.pointerId, ...point });
+      ev.preventDefault();
+    });
+
+    canvas.addEventListener('pointermove', (ev) => {
+      sendPointerMoves(ev);
+    });
+
+    canvas.addEventListener('pointerup', (ev) => {
+      if (!activePointers.has(ev.pointerId)) return;
+      const end = pointOnFrame(ev.clientX, ev.clientY, true);
+      activePointers.delete(ev.pointerId);
+      sendCanvasControl({ type: 'pointer', phase: 'up', pointerId: ev.pointerId, ...end });
+    });
+    canvas.addEventListener('pointercancel', (ev) => {
+      const point = activePointers.get(ev.pointerId);
+      if (!point) return;
+      activePointers.delete(ev.pointerId);
+      sendCanvasControl({ type: 'pointer', phase: 'cancel', pointerId: ev.pointerId, ...point });
+    });
+    canvas.addEventListener('wheel', (ev) => {
+      if (!controlChannel || controlChannel.readyState !== 'open' || activePointers.size) return;
+      const start = pointOnFrame(ev.clientX, ev.clientY);
+      if (!start) return;
+      const distance = Math.min(0.35, Math.max(0.08, Math.abs(ev.deltaY) / 1000));
+      const endY = Math.max(0, Math.min(1, start.y - Math.sign(ev.deltaY) * distance));
+      sendCanvasControl({ type: 'gesture', x: start.x, y: start.y, endX: start.x, endY, duration: 180 });
+      ev.preventDefault();
+    }, { passive: false });
+    canvas.addEventListener('contextmenu', (ev) => ev.preventDefault());
+
+    macroEnabled.addEventListener('change', () => {
+      if (!isMacroConnected()) {
+        macroEnabled.checked = false;
+        refreshMacroControls();
+        return;
+      }
+      if (!macroEnabled.checked) {
+        stopMacroRecording('マクロをオフにしました。');
+        stopMacroPlayback('マクロをオフにしました。');
+      }
+      macroStatusText = macroEnabled.checked ? 'マクロを有効にしました。' : '';
+      refreshMacroControls();
+    });
+    macroRecordBtn.addEventListener('click', startMacroRecording);
+    macroPlayBtn.addEventListener('click', () => { void playMacro(); });
+    macroStopBtn.addEventListener('click', () => {
+      stopMacroRecording('記録を停止しました。');
+      stopMacroPlayback('再生を停止しました。');
+    });
+    refreshMacroControls();
+    audioBtn.disabled = true;
+  </script>
+</body>
+</html>
